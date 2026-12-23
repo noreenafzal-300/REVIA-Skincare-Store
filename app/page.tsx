@@ -419,118 +419,99 @@ export default function Home() {
 {/* The REVIA Experience */}
 
 {/* The REVIA Experience */}
-<section className="experience-section">
+<section className="experience-section" id="experience">
+  <div className="experience-container">
 
-  <div className="section-heading">
-    <p className="eyebrow">DISCOVER THE REVIA DIFFERENCE</p>
+    <div className="experience-heading">
+      <span className="experience-eyebrow">REVIA</span>
 
-    <h2>The REVIA Experience</h2>
+      <h2>The REVIA Experience</h2>
 
-    <p>
-      Discover the essentials of thoughtful skincare
-      and make every day a little more special.
-    </p>
-  </div>
-
-  <div className="experience-grid">
-
-    {/* Card 01 */}
-    <div className="experience-card">
-      <div className="experience-card-inner">
-
-        <div className="experience-card-front">
-          <span className="experience-number">01 / REVIA</span>
-          <h3>Thoughtful Skincare</h3>
-          <p>Care begins with intention.</p>
-          <span className="flip-hint">FLIP TO DISCOVER ↗</span>
-        </div>
-
-        <div className="experience-card-back">
-          <span className="experience-number">01 / OUR PHILOSOPHY</span>
-          <h3>Skincare with Purpose</h3>
-          <p>
-            Discover carefully selected skincare
-            essentials for a simple and considered
-            everyday routine.
-          </p>
-          <span className="flip-hint">REVIA SKINCARE</span>
-        </div>
-
-      </div>
+      <p>
+        More than skincare — it’s a lifestyle of confidence,
+        care and timeless beauty.
+      </p>
     </div>
 
-    {/* Card 02 */}
-    <div className="experience-card">
-      <div className="experience-card-inner">
+    <div className="experience-grid">
 
-        <div className="experience-card-front">
-          <span className="experience-number">02 / REVIA</span>
-          <h3>Everyday Hydration</h3>
-          <p>Give your skin the care it deserves.</p>
-          <span className="flip-hint">FLIP TO DISCOVER ↗</span>
+      <div className="experience-card">
+        <div className="experience-card-inner">
+          <div className="experience-card-front">
+            <div className="experience-icon">♧</div>
+            <h3>Thoughtful Skincare</h3>
+            <p>Care beyond hydration.</p>
+            <span className="experience-arrow">→</span>
+          </div>
+
+          <div className="experience-card-back">
+            <h3>Thoughtful Skincare</h3>
+            <p>
+              Discover skincare designed with care,
+              quality and attention to your skin.
+            </p>
+          </div>
         </div>
-
-        <div className="experience-card-back">
-          <span className="experience-number">02 / DAILY CARE</span>
-          <h3>Hydration Matters</h3>
-          <p>
-            Make hydration an essential part
-            of your everyday skincare ritual.
-          </p>
-          <span className="flip-hint">REVIA SKINCARE</span>
-        </div>
-
       </div>
-    </div>
 
-    {/* Card 03 */}
-    <div className="experience-card">
-      <div className="experience-card-inner">
+      <div className="experience-card">
+        <div className="experience-card-inner">
+          <div className="experience-card-front">
+            <div className="experience-icon">◉</div>
+            <h3>Everyday Hydration</h3>
+            <p>All-day natural radiance.</p>
+            <span className="experience-arrow">→</span>
+          </div>
 
-        <div className="experience-card-front">
-          <span className="experience-number">03 / REVIA</span>
-          <h3>Thoughtful Essentials</h3>
-          <p>Simple choices. Meaningful care.</p>
-          <span className="flip-hint">FLIP TO DISCOVER ↗</span>
+          <div className="experience-card-back">
+            <h3>Everyday Hydration</h3>
+            <p>
+              Keep your skin feeling fresh,
+              nourished and beautifully hydrated.
+            </p>
+          </div>
         </div>
-
-        <div className="experience-card-back">
-          <span className="experience-number">03 / OUR ESSENTIALS</span>
-          <h3>Made for Your Routine</h3>
-          <p>
-            Explore skincare essentials selected
-            to complement your daily routine.
-          </p>
-          <span className="flip-hint">REVIA SKINCARE</span>
-        </div>
-
       </div>
-    </div>
 
-    {/* Card 04 */}
-    <div className="experience-card">
-      <div className="experience-card-inner">
+      <div className="experience-card">
+        <div className="experience-card-inner">
+          <div className="experience-card-front">
+            <div className="experience-icon">◇</div>
+            <h3>Thoughtful Essentials</h3>
+            <p>Elevate your routine.</p>
+            <span className="experience-arrow">→</span>
+          </div>
 
-        <div className="experience-card-front">
-          <span className="experience-number">04 / REVIA</span>
-          <h3>A Ritual of Self-Care</h3>
-          <p>Your moment. Your ritual.</p>
-          <span className="flip-hint">FLIP TO DISCOVER ↗</span>
+          <div className="experience-card-back">
+            <h3>Thoughtful Essentials</h3>
+            <p>
+              Explore carefully selected essentials
+              for your everyday skincare ritual.
+            </p>
+          </div>
         </div>
-
-        <div className="experience-card-back">
-          <span className="experience-number">04 / SELF-CARE</span>
-          <h3>Make Time for Yourself</h3>
-          <p>
-            Turn your everyday skincare routine
-            into a special moment of self-care.
-          </p>
-          <span className="flip-hint">REVIA SKINCARE</span>
-        </div>
-
       </div>
-    </div>
 
+      <div className="experience-card">
+        <div className="experience-card-inner">
+          <div className="experience-card-front">
+            <div className="experience-icon">♡</div>
+            <h3>A Ritual of Self-Care</h3>
+            <p>Because you deserve it.</p>
+            <span className="experience-arrow">→</span>
+          </div>
+
+          <div className="experience-card-back">
+            <h3>A Ritual of Self-Care</h3>
+            <p>
+              Make every skincare moment
+              a relaxing experience of self-care.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
   </div>
 </section>
 
@@ -614,50 +595,16 @@ export default function Home() {
 
         {/* Brand Promise */}
        
-<section className="brand-promise">
-  <div className="brand-promise-image">
-    <Image
-      src="/images/revia-approach.webp"
-      alt="REVIA premium skincare collection"
-      width={1536}
-      height={1024}
-      priority={false}
-      className="brand-promise-photo"
-    />
-  </div>
-
-  <div className="brand-promise-content">
-    <p className="eyebrow">OUR PHILOSOPHY</p>
-
-    <h2>The REVIA Approach</h2>
-
-    <h3>Thoughtful Skincare. Refined Essentials.</h3>
-
-    <p className="brand-promise-intro">
-      We believe skincare should be simple, considered,
-      and part of a routine that makes you feel good every day.
-    </p>
-
-    <div className="brand-values">
-      <div className="brand-value">
-        <span>01</span>
-        <h4>Science-Inspired Care</h4>
-        <p>A considered approach to everyday skincare.</p>
-      </div>
-
-      <div className="brand-value">
-        <span>02</span>
-        <h4>Thoughtful Ingredients</h4>
-        <p>Skincare essentials selected with care.</p>
-      </div>
-
-      <div className="brand-value">
-        <span>03</span>
-        <h4>Everyday Radiance</h4>
-        <p>Simple rituals for naturally cared-for skin.</p>
-      </div>
-    </div>
-  </div>
+<section className="philosophy-image-section" id="philosophy">
+  <Image
+    src="/images/revia-approach.webp"
+    alt="The REVIA Approach"
+    width={1536}
+    height={1024}
+    sizes="100vw"
+    className="philosophy-banner-image"
+    priority
+  />
 </section>
 
 
