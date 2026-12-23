@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 
 type Product = {
@@ -21,7 +21,7 @@ type CartItem = {
   quantity: number;
 };
 
-export default function ProductDetailPage() {
+function ProductDetailContent() {
   const params = useParams();
   const productId = Number(params.id);
 
@@ -171,5 +171,19 @@ export default function ProductDetailPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function ProductDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="product-not-found">
+          <h1>Loading Product...</h1>
+        </main>
+      }
+    >
+      <ProductDetailContent />
+    </Suspense>
   );
 }
