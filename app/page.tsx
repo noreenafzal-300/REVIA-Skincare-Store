@@ -3,6 +3,7 @@
 
 import { supabase } from "@/lib/supabase";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const banners = [
@@ -332,13 +333,21 @@ export default function Home() {
                     Product prices will be confirmed before checkout.
                   </p>
 
-                  <button
-                    className="continue-shopping"
-                    type="button"
-                    onClick={() => setCartOpen(false)}
-                  >
-                    CONTINUE SHOPPING
-                  </button>
+                <Link
+  href="/checkout"
+  className="cart-checkout-button"
+  onClick={() => setCartOpen(false)}
+>
+  PROCEED TO CHECKOUT
+</Link>
+
+<button
+  className="continue-shopping"
+  type="button"
+  onClick={() => setCartOpen(false)}
+>
+  CONTINUE SHOPPING
+</button>
                 </div>
               </>
             )}
@@ -404,27 +413,126 @@ export default function Home() {
         </section>
 
         {/* Categories */}
-        <section className="category-section">
-          <div className="section-heading">
-            <p className="eyebrow">EXPLORE REVIA</p>
-            <h2>Shop by Category</h2>
-            <p>Discover the essentials for your skincare routine.</p>
-          </div>
+       
+{/* The REVIA Experience */}
 
-          <div className="category-grid">
-            {["Cleansers", "Serums", "Moisturizers", "Eye Care"].map(
-              (category, index) => (
-                <a href="#shop" className="category-card" key={category}>
-                  <span className="category-number">0{index + 1}</span>
-                  <span className="category-name">{category}</span>
-                  <span className="category-link">
-                    EXPLORE COLLECTION ↗
-                  </span>
-                </a>
-              )
-            )}
-          </div>
-        </section>
+{/* The REVIA Experience */}
+<section className="experience-section">
+
+  <div className="section-heading">
+    <p className="eyebrow">DISCOVER THE REVIA DIFFERENCE</p>
+
+    <h2>The REVIA Experience</h2>
+
+    <p>
+      Discover the essentials of thoughtful skincare
+      and make every day a little more special.
+    </p>
+  </div>
+
+  <div className="experience-grid">
+
+    {/* Card 01 */}
+    <div className="experience-card">
+      <div className="experience-card-inner">
+
+        <div className="experience-card-front">
+          <span className="experience-number">01 / REVIA</span>
+          <h3>Thoughtful Skincare</h3>
+          <p>Care begins with intention.</p>
+          <span className="flip-hint">FLIP TO DISCOVER ↗</span>
+        </div>
+
+        <div className="experience-card-back">
+          <span className="experience-number">01 / OUR PHILOSOPHY</span>
+          <h3>Skincare with Purpose</h3>
+          <p>
+            Discover carefully selected skincare
+            essentials for a simple and considered
+            everyday routine.
+          </p>
+          <span className="flip-hint">REVIA SKINCARE</span>
+        </div>
+
+      </div>
+    </div>
+
+    {/* Card 02 */}
+    <div className="experience-card">
+      <div className="experience-card-inner">
+
+        <div className="experience-card-front">
+          <span className="experience-number">02 / REVIA</span>
+          <h3>Everyday Hydration</h3>
+          <p>Give your skin the care it deserves.</p>
+          <span className="flip-hint">FLIP TO DISCOVER ↗</span>
+        </div>
+
+        <div className="experience-card-back">
+          <span className="experience-number">02 / DAILY CARE</span>
+          <h3>Hydration Matters</h3>
+          <p>
+            Make hydration an essential part
+            of your everyday skincare ritual.
+          </p>
+          <span className="flip-hint">REVIA SKINCARE</span>
+        </div>
+
+      </div>
+    </div>
+
+    {/* Card 03 */}
+    <div className="experience-card">
+      <div className="experience-card-inner">
+
+        <div className="experience-card-front">
+          <span className="experience-number">03 / REVIA</span>
+          <h3>Thoughtful Essentials</h3>
+          <p>Simple choices. Meaningful care.</p>
+          <span className="flip-hint">FLIP TO DISCOVER ↗</span>
+        </div>
+
+        <div className="experience-card-back">
+          <span className="experience-number">03 / OUR ESSENTIALS</span>
+          <h3>Made for Your Routine</h3>
+          <p>
+            Explore skincare essentials selected
+            to complement your daily routine.
+          </p>
+          <span className="flip-hint">REVIA SKINCARE</span>
+        </div>
+
+      </div>
+    </div>
+
+    {/* Card 04 */}
+    <div className="experience-card">
+      <div className="experience-card-inner">
+
+        <div className="experience-card-front">
+          <span className="experience-number">04 / REVIA</span>
+          <h3>A Ritual of Self-Care</h3>
+          <p>Your moment. Your ritual.</p>
+          <span className="flip-hint">FLIP TO DISCOVER ↗</span>
+        </div>
+
+        <div className="experience-card-back">
+          <span className="experience-number">04 / SELF-CARE</span>
+          <h3>Make Time for Yourself</h3>
+          <p>
+            Turn your everyday skincare routine
+            into a special moment of self-care.
+          </p>
+          <span className="flip-hint">REVIA SKINCARE</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
 
         {/* Products from Supabase */}
         <section className="products-section" id="shop">
@@ -503,44 +611,145 @@ export default function Home() {
         </section>
 
         {/* Brand Promise */}
-        <section className="brand-promise">
-          <p className="eyebrow">THE REVIA APPROACH</p>
-          <h2>Thoughtful Skincare. Refined Essentials.</h2>
-          <p>Discover a considered approach to everyday skincare.</p>
-        </section>
+       
+<section className="brand-promise">
+  <div className="brand-promise-image">
+    <Image
+      src="/images/revia-approach.webp"
+      alt="REVIA premium skincare collection"
+      width={1536}
+      height={1024}
+      priority={false}
+      className="brand-promise-photo"
+    />
+  </div>
+
+  <div className="brand-promise-content">
+    <p className="eyebrow">OUR PHILOSOPHY</p>
+
+    <h2>The REVIA Approach</h2>
+
+    <h3>Thoughtful Skincare. Refined Essentials.</h3>
+
+    <p className="brand-promise-intro">
+      We believe skincare should be simple, considered,
+      and part of a routine that makes you feel good every day.
+    </p>
+
+    <div className="brand-values">
+      <div className="brand-value">
+        <span>01</span>
+        <h4>Science-Inspired Care</h4>
+        <p>A considered approach to everyday skincare.</p>
+      </div>
+
+      <div className="brand-value">
+        <span>02</span>
+        <h4>Thoughtful Ingredients</h4>
+        <p>Skincare essentials selected with care.</p>
+      </div>
+
+      <div className="brand-value">
+        <span>03</span>
+        <h4>Everyday Radiance</h4>
+        <p>Simple rituals for naturally cared-for skin.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 
         {/* Contact */}
-        <section className="newsletter" id="contact">
-          <p className="eyebrow">STAY CONNECTED</p>
-          <h2>Join the REVIA Community</h2>
-          <p>Stay connected for product news and updates.</p>
-          <a href="mailto:hello@revia.com" className="newsletter-link">
-            CONTACT REVIA
-          </a>
-        </section>
+       
+
+<section className="newsletter-section">
+  <div className="newsletter-content">
+    <p className="eyebrow">STAY CONNECTED</p>
+
+    <h2>Join the REVIA Community</h2>
+
+    <p className="newsletter-description">
+      Discover skincare insights, new arrivals and exclusive updates.
+    </p>
+
+    <form
+      className="newsletter-form"
+      action="/api/newsletter"
+      method="POST"
+    >
+      <input
+        type="email"
+        name="email"
+        placeholder="Enter your email address"
+        aria-label="Email address"
+        required
+      />
+
+      <button type="submit">
+        SUBSCRIBE
+      </button>
+    </form>
+
+    <p className="newsletter-note">
+      Be the first to discover what's new at REVIA.
+    </p>
+  </div>
+</section>
+
+
       </main>
 
       {/* Footer */}
-      <footer className="site-footer">
-        <Image
-          src="/images/revia-logo.webp"
-          alt="REVIA Skincare"
-          width={120}
-          height={90}
-          className="footer-logo"
-        />
+    
+<footer className="revia-footer">
+  <div className="footer-main">
 
-        <p>Pure Care. Natural Radiance.</p>
+    <div className="footer-brand">
+      <h2>REVIA</h2>
+      <p>Pure Care. Natural Radiance.</p>
+    </div>
 
-        <div className="footer-links">
-          <a href="#home">Home</a>
-          <a href="#shop">Shop</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
-        </div>
+    <nav className="footer-links" aria-label="Footer navigation">
+      <a href="/">Home</a>
+      <a href="/#shop">Shop</a>
+      <a href="/#about">About</a>
+      <a href="/#contact">Contact</a>
+    </nav>
 
-        <small>© 2026 REVIA Skincare. All rights reserved.</small>
-      </footer>
+    <div className="footer-social">
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="1.7"/>
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.7"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.5c-.8-.1-1.8-.2-3-.2-3 0-5 1.8-5 5.2V9H7v4h3v8z" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <a href="https://www.pinterest.com/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2a10 10 0 0 0-3.6 19.3c0-.8 0-1.8.2-2.7l1.3-5.5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.9-2.5.9 0 1.3.7 1.3 1.5 0 .9-.6 2.2-.9 3.5-.3 1 .5 1.8 1.5 1.8 1.8 0 3.1-2.3 3.1-5.1 0-2.1-1.4-3.7-4-3.7-2.9 0-4.7 2.2-4.7 4.6 0 .8.2 1.4.6 1.9.2.2.2.3.1.6l-.2.8c-.1.3-.3.4-.6.3-1.3-.5-1.9-1.9-1.9-3.5 0-2.6 2.2-5.8 6.7-5.8 3.6 0 6 2.6 6 5.4 0 3.7-2 6.5-5 6.5-1 0-2-.6-2.4-1.2l-.7 2.8c-.2 1-.8 1.9-1.2 2.7A10 10 0 1 0 12 2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M23 7a3 3 0 0 0-2.1-2.1C19 4.4 12 4.4 12 4.4s-7 0-8.9.5A3 3 0 0 0 1 7a31 31 0 0 0-.5 5 31 31 0 0 0 .5 5 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5A3 3 0 0 0 23 17a31 31 0 0 0 .5-5 31 31 0 0 0-.5-5ZM9.8 15.5v-7l6 3.5z" fill="currentColor"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <div className="footer-bottom">
+    <p>© 2026 REVIA Skincare. All rights reserved.</p>
+  </div>
+</footer>
+
     </>
   );
 }

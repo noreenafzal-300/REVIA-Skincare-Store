@@ -1412,3 +1412,695 @@ button {
     gap: 30px;
   }
 }
+
+
+/* =====================================
+   REVIA - PREMIUM PRODUCT COLLECTION
+===================================== */
+
+.products-section {
+  padding: 100px 7%;
+  background: #f5f6f7;
+}
+
+.products-section .section-heading {
+  margin-bottom: 45px;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1250px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #e9eaec;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(20, 43, 73, 0.08);
+}
+
+.product-image-link {
+  display: block;
+  width: 100%;
+  text-decoration: none;
+}
+
+.product-image-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.product-image {
+  object-fit: contain;
+  padding: 12px;
+  transition: transform 0.4s ease;
+}
+
+.product-card:hover .product-image {
+  transform: scale(1.04);
+}
+
+.product-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px 18px;
+}
+
+.product-category {
+  margin-bottom: 9px;
+  color: #969ba2;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.product-info h3 {
+  margin-bottom: 10px;
+  color: #142b49;
+  font-family: "Playfair Display", serif;
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.product-name-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-description {
+  min-height: 42px;
+  margin-bottom: 15px;
+  color: #777d85;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.dual-price {
+  margin-top: auto;
+  margin-bottom: 15px;
+  color: #142b49;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.product-button {
+  width: 100%;
+  min-height: 43px;
+  margin-top: 0;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  transition: background 0.3s ease;
+}
+
+.product-button:hover {
+  background: #142b49;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 640px) {
+  .products-section {
+    padding: 65px 5%;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .product-info {
+    padding: 14px 12px;
+  }
+
+  .product-info h3 {
+    font-size: 15px;
+  }
+
+  .product-description {
+    font-size: 11px;
+  }
+
+  .product-image {
+    padding: 8px;
+  }
+}
+
+/* =================================
+   REVIA APPROACH - FULL WIDTH IMAGE
+================================= */
+
+.brand-promise {
+  width: 100%;
+  padding: 80px 0 100px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.brand-promise-image {
+  width: 100%;
+  max-width: none;
+  margin: 0 0 65px;
+  overflow: hidden;
+}
+
+.brand-promise-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.brand-promise-content {
+  width: 86%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.brand-promise-content h2 {
+  margin: 12px 0;
+  color: #142b49;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(30px, 4vw, 43px);
+  font-weight: 500;
+}
+
+.brand-promise-content h3 {
+  margin: 12px 0;
+  color: #203d60;
+  font-family: "Playfair Display", serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.brand-promise-intro {
+  max-width: 650px;
+  margin: 15px auto 45px;
+  color: #777d85;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.brand-values {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  padding-top: 35px;
+  border-top: 1px solid #e8e9eb;
+  text-align: center;
+}
+
+.brand-value span {
+  color: #aeb5bd;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.brand-value h4 {
+  margin: 15px 0 10px;
+  color: #142b49;
+  font-family: "Playfair Display", serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.brand-value p {
+  color: #777d85;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 768px) {
+  .brand-promise {
+    padding: 55px 0 70px;
+  }
+
+  .brand-promise-image {
+    margin-bottom: 40px;
+  }
+
+  .brand-promise-content {
+    width: 90%;
+  }
+
+  .brand-promise-content h3 {
+    font-size: 17px;
+  }
+
+  .brand-values {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+}
+
+/* =================================
+   REVIA NEWSLETTER SECTION
+================================= */
+
+.newsletter-section {
+  padding: 85px 6%;
+  background: #fbfaf8;
+  text-align: center;
+}
+
+.newsletter-content {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.newsletter-content h2 {
+  margin: 12px 0;
+  color: #142b49;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 500;
+}
+
+.newsletter-description {
+  margin: 15px 0 28px;
+  color: #777d85;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.newsletter-form {
+  display: flex;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  gap: 10px;
+}
+
+.newsletter-form input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid #dfe2e6;
+  background: #ffffff;
+  color: #142b49;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.newsletter-form input:focus {
+  border-color: #142b49;
+}
+
+.newsletter-form button {
+  min-width: 135px;
+  height: 48px;
+  padding: 0 20px;
+  border: none;
+  background: #142b49;
+  color: #ffffff;
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.newsletter-form button:hover {
+  background: #203d60;
+}
+
+.newsletter-note {
+  margin-top: 18px;
+  color: #969ba2;
+  font-size: 11px;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .newsletter-section {
+    padding: 65px 5%;
+  }
+
+  .newsletter-form {
+    flex-direction: column;
+  }
+
+  .newsletter-form button {
+    width: 100%;
+  }
+}
+
+/* =================================
+   REVIA COMPACT FOOTER
+================================= */
+
+.revia-footer {
+  width: 100%;
+  padding: 35px 7% 15px;
+  background: #142b49;
+  color: #ffffff;
+}
+
+.footer-main {
+  max-width: 1250px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.footer-brand h2 {
+  margin: 0;
+  font-family: "Playfair Display", serif;
+  font-size: 28px;
+  letter-spacing: 4px;
+  font-weight: 500;
+}
+
+.footer-brand p {
+  margin: 5px 0 0;
+  color: #c4ccd5;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.footer-links a {
+  color: #e1e5ea;
+  font-size: 12px;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+}
+
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+.footer-social a {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  color: #ffffff;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.footer-social a:hover {
+  opacity: 0.7;
+  transform: translateY(-3px);
+}
+
+.footer-social svg {
+  width: 100%;
+  height: 100%;
+}
+
+.footer-bottom {
+  max-width: 1250px;
+  margin: 25px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  text-align: center;
+}
+
+.footer-bottom p {
+  margin: 0;
+  color: #c4ccd5;
+  font-size: 10px;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 768px) {
+  .revia-footer {
+    padding: 35px 6% 15px;
+  }
+
+  .footer-main {
+    flex-direction: column;
+    text-align: center;
+    gap: 22px;
+  }
+
+  .footer-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .footer-social {
+    justify-content: center;
+  }
+}
+
+/* =========================================
+   REVIA EXPERIENCE - FINAL FLIP CARD DESIGN
+========================================= */
+
+.experience-section {
+  width: 100%;
+  padding: 85px 6%;
+  background: #fbfaf8;
+}
+
+.experience-section .section-heading {
+  max-width: 700px;
+  margin: 0 auto 50px;
+  text-align: center;
+}
+
+.experience-section .section-heading h2 {
+  margin: 12px 0;
+  color: #142b49;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 500;
+}
+
+.experience-section .section-heading > p:last-child {
+  color: #777d85;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* Four-card layout */
+.experience-grid {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Card container */
+.experience-card {
+  position: relative;
+  width: 100%;
+  height: 290px;
+  min-width: 0;
+  perspective: 1200px;
+}
+
+/* Rotating card */
+.experience-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.experience-card:hover .experience-card-inner,
+.experience-card:focus-within .experience-card-inner {
+  transform: rotateY(180deg);
+}
+
+/* Both card faces */
+.experience-card-front,
+.experience-card-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 27px 23px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid #e1e5e9;
+  border-radius: 5px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Front face */
+.experience-card-front {
+  background: #eef2f5;
+  color: #142b49;
+}
+
+/* Back face */
+.experience-card-back {
+  background: #142b49;
+  color: #ffffff;
+  border-color: #142b49;
+  transform: rotateY(180deg);
+}
+
+/* Card number */
+.experience-card .experience-number {
+  display: block;
+  margin: 0 0 12px;
+  color: #8999aa;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  line-height: 1.5;
+}
+
+/* Card headings */
+.experience-card-front h3,
+.experience-card-back h3 {
+  width: 100%;
+  margin: 0;
+  color: #142b49;
+  font-family: "Playfair Display", serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+.experience-card-back h3 {
+  color: #ffffff;
+}
+
+/* Card descriptions */
+.experience-card-front p,
+.experience-card-back p {
+  width: 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: break-word;
+}
+
+.experience-card-front p {
+  color: #687789;
+}
+
+.experience-card-back p {
+  color: #d5dde6;
+}
+
+/* Flip instruction */
+.experience-card .flip-hint {
+  display: block;
+  margin-top: 12px;
+  color: #8999aa;
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  line-height: 1.5;
+}
+
+.experience-card-back .flip-hint {
+  color: #c4ccd5;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .experience-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .experience-section {
+    padding: 60px 5%;
+  }
+
+  .experience-section .section-heading {
+    margin-bottom: 35px;
+  }
+
+  .experience-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .experience-card {
+    height: 250px;
+  }
+
+  .experience-card-front,
+  .experience-card-back {
+    padding: 18px 13px;
+    gap: 10px;
+  }
+
+  .experience-card-front h3,
+  .experience-card-back h3 {
+    font-size: 18px;
+  }
+
+  .experience-card-front p,
+  .experience-card-back p {
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .experience-card .experience-number {
+    font-size: 9px;
+  }
+
+  .experience-card .flip-hint {
+    font-size: 8px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .experience-card-inner {
+    transition: none;
+  }
+}
