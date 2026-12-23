@@ -6,13 +6,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+
 const banners = [
-  "/images/revia-banner-1.jpeg",
-  "/images/revia-banner-2.jpeg",
-  "/images/revia-banner-3.jpeg",
-  "/images/revia-banner-4.jpeg",
-  "/images/revia-banner-5.jpeg",
+  "/images/revia-banner-1.webp",
+  "/images/revia-banner-2.webp",
+  "/images/revia-banner-3.webp",
+  "/images/revia-banner-4.webp",
+  "/images/revia-banner-5.webp",
 ];
+
 
 type CartItem = {
   id: number;
