@@ -283,6 +283,7 @@ if (
   billing_same_as_shipping: customer.billingSameAsShipping,
   payment_method: "COD",
   status: "pending",
+    created_at: new Date().toISOString(),
   total_amount: totalAmount,
 })
       .select("id")

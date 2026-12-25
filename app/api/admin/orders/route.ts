@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
     const { data: orders, error: ordersError } = await adminClient
       .from("orders")
       .select("*")
-            .order("created_at", { ascending: false })
+            .order("id", { ascending: false })
       .limit(200);
 
     if (ordersError) {

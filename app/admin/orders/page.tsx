@@ -42,7 +42,7 @@ status: string;
   
 total_amount: number;
   
-created_at: string;
+created_at: string | null;
   
 items: OrderItem[];
 };
@@ -50,9 +50,13 @@ function formatPrice(amount: number) {
   
 return `PKR ${Number(amount).toLocaleString("en-PK")}`;
 }
-function formatDate(value: string) {
+function formatDate(value: string | null) {
   
-return new Date(value).toLocaleString("en-GB", {
+if (!value) return "Not recorded";
+  
+const hasTimeZone = /(Z|[+-]\d{2}:?\d{2})$/.test(value);
+  
+return new Date(hasTimeZone ? value : `${value}Z`).toLocaleString("en-GB", {
     
 timeZone: "Asia/Karachi",
     
