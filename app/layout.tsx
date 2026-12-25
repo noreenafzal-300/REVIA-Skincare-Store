@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import HomeButton from "@/components/HomeButton";
 
@@ -16,7 +17,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <HomeButton />
+        <Suspense fallback={null}>
+          <HomeButton />
+        </Suspense>
         {children}
       </body>
     </html>
