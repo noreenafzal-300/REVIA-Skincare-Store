@@ -1,6 +1,7 @@
 
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { MAX_QUANTITY } from "@/lib/cart-limits";
 
 
 type CartItem = {
@@ -166,13 +167,13 @@ if (
           item.id <= 0 ||
           !Number.isInteger(item.quantity) ||
           item.quantity <= 0 ||
-          item.quantity > 100
+                    item.quantity > MAX_QUANTITY
       )
     ) {
       console.error("Invalid cart received:", cart);
 
       return NextResponse.json(
-        { error: "Invalid product ID or quantity in your cart." },
+                { error: `Please check your bag. You can order up to ${MAX_QUANTITY} of each product.` },
         { status: 400 }
       );
     }

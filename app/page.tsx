@@ -2,6 +2,7 @@
 "use client";
 
 import { supabase } from "@/lib/supabase";
+import { MAX_QUANTITY } from "@/lib/cart-limits";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -102,24 +103,30 @@ export default function Home() {
       if (savedCart) {
         const parsedCart = JSON.parse(savedCart);
 
-        if (
-          Array.isArray(parsedCart) &&
-          parsedCart.every(
+                if (Array.isArray(parsedCart)) {
+          const validCart = parsedCart.filter(
             (item) =>
               Number.isInteger(item.id) &&
-              products.some((product) => product.id === item.id) &&
               Number.isInteger(item.quantity) &&
-              item.quantity > 0
-          )
-        ) {
-          setCart(parsedCart);
+              item.quantity > 0 &&
+              (products.length === 0 ||
+                products.some((product) => product.id === item.id))
+          );
+
+          setCart(validCart);
         }
+      } else {
+        setCart([]);
       }
     } catch {
       localStorage.removeItem("revia-cart");
     }
 
-    setCartLoaded(true);
+        setCartLoaded(true);
+
+    return () => {
+      setCartLoaded(false);
+    };
   }, [productsLoaded, products]);
 
   // 4. Save Cart Whenever It Changes
@@ -142,7 +149,7 @@ export default function Home() {
       if (existing) {
         return previous.map((item) =>
           item.id === productId
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: Math.min(item.quantity + 1, MAX_QUANTITY) }
             : item
         );
       }
@@ -159,7 +166,7 @@ export default function Home() {
       previous
         .map((item) =>
           item.id === productId
-            ? { ...item, quantity: item.quantity + change }
+            ? { ...item, quantity: Math.min(item.quantity + change, MAX_QUANTITY) }
             : item
         )
         .filter((item) => item.quantity > 0)
@@ -303,9 +310,10 @@ export default function Home() {
 
                             <span>{item.quantity}</span>
 
-                            <button
+                                                        <button
                               type="button"
                               onClick={() => updateQuantity(item.id, 1)}
+                              disabled={item.quantity >= MAX_QUANTITY}
                               aria-label={`Increase ${product.name} quantity`}
                             >
                               +
@@ -617,7 +625,7 @@ export default function Home() {
         {/* Contact */}
        
 
-<section className="newsletter-section">
+<section className="newsletter-section" id="contact">
   <div className="newsletter-content">
     <p className="eyebrow">STAY CONNECTED</p>
 

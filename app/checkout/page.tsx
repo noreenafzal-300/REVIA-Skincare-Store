@@ -124,7 +124,11 @@ export default function CheckoutPage() {
       }
     }
 
-    loadCheckout();
+      loadCheckout();
+
+    return () => {
+      setOrderResult(null);
+    };
   }, []);
 
   function handleChange(
@@ -306,6 +310,14 @@ export default function CheckoutPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
+                if (Array.isArray(result.missingProductIds)) {
+          setProducts((previous) =>
+            previous.filter(
+              (product) => !result.missingProductIds.includes(product.id)
+            )
+          );
+        }
+
         setMessage(
           result.error || "Unable to place your order. Please try again."
         );
@@ -337,6 +349,22 @@ export default function CheckoutPage() {
       (item): item is CartItem & { product: Product } =>
         item.product !== undefined
     );
+  const unavailableItems =
+    products.length === 0
+      ? []
+      : cart.filter(
+          (item) => !products.some((product) => product.id === item.id)
+        );
+
+  function removeUnavailableItems() {
+    const updatedCart = cart.filter((item) =>
+      products.some((product) => product.id === item.id)
+    );
+
+    setCart(updatedCart);
+    localStorage.setItem("revia-cart", JSON.stringify(updatedCart));
+    setMessage("");
+  }
 
   const totalItems = cartProducts.reduce(
     (total, item) => total + item.quantity,
@@ -651,6 +679,18 @@ export default function CheckoutPage() {
                 </div>
               )}
             </section>
+            {unavailableItems.length > 0 && (
+              <div className="checkout-message" role="alert">
+                <p>Some products in your bag are no longer available.</p>
+                <button
+                  type="button"
+                  className="cart-page-remove"
+                  onClick={removeUnavailableItems}
+                >
+                  Remove unavailable products
+                </button>
+              </div>
+            )}
 
             {message && (
               <p className="checkout-message" role="alert">

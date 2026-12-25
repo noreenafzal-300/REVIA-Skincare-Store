@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useState, Suspense } from "react";
 import { supabase } from "@/lib/supabase";
+import { MAX_QUANTITY } from "@/lib/cart-limits";
 
 type Product = {
   id: number;
@@ -86,7 +87,7 @@ function ProductDetailContent() {
       if (existingItem) {
         updatedCart = cart.map((item) =>
           item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: Math.min(item.quantity + 1, MAX_QUANTITY) }
             : item
         );
       } else {

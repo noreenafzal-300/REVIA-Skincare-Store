@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { MAX_QUANTITY } from "@/lib/cart-limits";
 
 type Product = {
   id: number;
@@ -44,8 +45,10 @@ export default function CartPage() {
                 item.quantity > 0
             );
 
-            setCart(validCart);
+                        setCart(validCart);
           }
+        } else {
+          setCart([]);
         }
       } catch {
         localStorage.removeItem("revia-cart");
@@ -93,7 +96,7 @@ export default function CartPage() {
   function increaseQuantity(id: number) {
     const updatedCart = cart.map((item) =>
       item.id === id
-        ? { ...item, quantity: item.quantity + 1 }
+           ? { ...item, quantity: Math.min(item.quantity + 1, MAX_QUANTITY) }
         : item
     );
 
@@ -126,6 +129,21 @@ export default function CartPage() {
       (item): item is CartItem & { product: Product } =>
         item.product !== undefined
     );
+  const unavailableItems =
+    products.length === 0
+      ? []
+      : cart.filter(
+          (item) => !products.some((product) => product.id === item.id)
+        );
+
+  function removeUnavailableItems() {
+    updateCart(
+      cart.filter((item) =>
+        products.some((product) => product.id === item.id)
+      )
+    );
+  }
+
 
   const totalItems = cartProducts.reduce(
     (total, item) => total + item.quantity,
@@ -156,6 +174,18 @@ export default function CartPage() {
         <p className="cart-item-count">
           {totalItems} {totalItems === 1 ? "item" : "items"} in your bag
         </p>
+        {unavailableItems.length > 0 && (
+          <div className="checkout-message" role="alert">
+            <p>Some products in your bag are no longer available.</p>
+            <button
+              type="button"
+              className="cart-page-remove"
+              onClick={removeUnavailableItems}
+            >
+              Remove unavailable products
+            </button>
+          </div>
+        )}
 
         {error ? (
           <div className="cart-empty">
@@ -222,8 +252,9 @@ export default function CartPage() {
 
                         <span>{item.quantity}</span>
 
-                        <button
+                                               <button
                           onClick={() => increaseQuantity(item.id)}
+                          disabled={item.quantity >= MAX_QUANTITY}
                           aria-label="Increase quantity"
                         >
                           +
