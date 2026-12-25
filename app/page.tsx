@@ -10,7 +10,8 @@ import { useEffect, useState } from "react";
 
 const banners = [
   "/images/revia-banner-1.webp",
-  "/images/revia-banner-2.webp",
+  // Hidden until the 30% discount is built:
+  // "/images/revia-banner-2.webp",
   "/images/revia-banner-3.webp",
   "/images/revia-banner-4.webp",
   "/images/revia-banner-5.webp",
