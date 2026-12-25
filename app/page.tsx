@@ -334,7 +334,13 @@ export default function Home() {
                   <p className="cart-price-note">
                     Product prices will be confirmed before checkout.
                   </p>
-
+<Link
+  href="/cart"
+  className="cart-view-button"
+  onClick={() => setCartOpen(false)}
+>
+  VIEW CART
+</Link>
                 <Link
   href="/checkout"
   className="cart-checkout-button"

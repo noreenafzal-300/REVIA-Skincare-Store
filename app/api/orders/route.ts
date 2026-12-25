@@ -12,10 +12,16 @@ type CartItem = {
 
 type Customer = {
   fullName: string;
+  firstName: string;
+  lastName: string;
   phone: string;
   email?: string;
+  country: string;
   city: string;
+  postalCode: string;
   address: string;
+  billingAddress: string;
+  billingSameAsShipping: boolean;
 };
 
 export async function POST(request: Request) {
@@ -68,6 +74,44 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+// Validate Full Name
+const nameRegex = /^[\p{L}\p{M}\s'-]+$/u;
+
+if (
+  !nameRegex.test(customer.fullName.trim()) ||
+  customer.fullName.trim().length > 80
+) {
+  return NextResponse.json(
+    { error: "Please enter a valid name using letters only." },
+    { status: 400 }
+  );
+}
+
+// Validate Phone Number
+const phoneRegex = /^[0-9]{7,15}$/;
+
+if (!phoneRegex.test(customer.phone.trim())) {
+  return NextResponse.json(
+    { error: "Please enter a valid phone number using digits only." },
+    { status: 400 }
+  );
+}
+
+// Validate City
+const cityRegex = /^[\p{L}\p{M}\s'-]+$/u;
+
+if (
+  !cityRegex.test(customer.city.trim()) ||
+  customer.city.trim().length > 60
+) {
+  return NextResponse.json(
+    { error: "Please enter a valid city name using letters only." },
+    { status: 400 }
+  );
+}
+
+
 
     if (
       customer.email !== undefined &&
@@ -225,18 +269,21 @@ export async function POST(request: Request) {
     } = await supabaseAdmin
       .from("orders")
       .insert({
-        customer_name: customer.fullName.trim(),
-        phone: customer.phone.trim(),
-        email: customer.email?.trim() || null,
-        city: customer.city.trim(),
-        address: customer.address.trim(),
-        payment_method:
-          paymentMethod === "cod"
-            ? "COD"
-            : "Online Payment",
-        status: "pending",
-        total_amount: totalAmount,
-      })
+  customer_name: customer.fullName.trim(),
+  first_name: customer.firstName.trim(),
+  last_name: customer.lastName.trim(),
+  phone: customer.phone.trim(),
+  email: customer.email?.trim() || null,
+  country: customer.country.trim(),
+  city: customer.city.trim(),
+  postal_code: customer.postalCode.trim(),
+  address: customer.address.trim(),
+  billing_address: customer.billingAddress.trim(),
+  billing_same_as_shipping: customer.billingSameAsShipping,
+  payment_method: "COD",
+  status: "pending",
+  total_amount: totalAmount,
+})
       .select("id")
       .single();
 

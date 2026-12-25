@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import "./globals.css";
+import HomeButton from "@/components/HomeButton";
 
 export const metadata: Metadata = {
   title: "REVIA | Advanced Skincare",
@@ -14,7 +15,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <HomeButton />
+        {children}
+      </body>
     </html>
   );
 }

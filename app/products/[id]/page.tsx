@@ -159,11 +159,20 @@ function ProductDetailContent() {
           </div>
 
           <button
-            className="product-add-button"
-            onClick={addToBag}
-          >
-            {added ? "ADDED TO BAG ✓" : "ADD TO BAG"}
-          </button>
+  className="product-add-button"
+  onClick={addToBag}
+>
+  {added ? "ADDED TO BAG ✓" : "ADD TO BAG"}
+</button>
+
+<a
+  href="/checkout"
+  className="product-checkout-button"
+>
+  PROCEED TO CHECKOUT →
+</a>
+
+
 
           <a href="/" className="product-back-link">
             ← Continue Shopping
