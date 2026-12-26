@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { MAX_QUANTITY } from "@/lib/cart-limits";
@@ -11,22 +10,51 @@ type CartItem = {
   quantity: number | string;
 };
 
-type Customer = {
-  fullName: string;
-  firstName: string;
-  lastName: string;
-  phone: string;
-  email?: string;
-  country: string;
-  city: string;
-  postalCode: string;
-  address: string;
-  billingAddress: string;
-  billingSameAsShipping: boolean;
-};
+// One phone number can place this many orders per hour.
+const MAX_ORDERS_PER_HOUR = 3;
+
+const LETTERS_ONLY = /^[\p{L}\p{M}\s'-]+$/u;
+
+function badRequest(message: string) {
+  return NextResponse.json({ error: message }, { status: 400 });
+}
+
+function tooManyOrders() {
+  return NextResponse.json(
+    {
+      error:
+        "Too many orders from this phone number. Please try again in one hour.",
+    },
+    { status: 429 }
+  );
+}
+
+// Orders must come from this website, not from another one.
+function isFromThisWebsite(request: Request) {
+  try {
+    const origin = request.headers.get("origin");
+    const host = request.headers.get("host");
+
+    return !!origin && !!host && new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+// Returns trimmed text, or an empty string if the value is not text.
+function cleanText(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
+}
 
 export async function POST(request: Request) {
   try {
+    if (!isFromThisWebsite(request)) {
+      return NextResponse.json(
+        { error: "Orders can only be placed on the REVIA website." },
+        { status: 403 }
+      );
+    }
+
     // 1. Check server environment variables
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -52,93 +80,76 @@ export async function POST(request: Request) {
     );
 
     // 2. Read request
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
 
-    const customer = body.customer as Customer;
-    const paymentMethod = body.paymentMethod;
+    if (!body || typeof body !== "object" || !body.customer) {
+      return badRequest("Please provide all required customer details.");
+    }
+
     const cart = body.cart as CartItem[];
 
     // 3. Validate customer information
-    if (
-      !customer ||
-      typeof customer.fullName !== "string" ||
-      !customer.fullName.trim() ||
-      typeof customer.phone !== "string" ||
-      !customer.phone.trim() ||
-      typeof customer.city !== "string" ||
-      !customer.city.trim() ||
-      typeof customer.address !== "string" ||
-      !customer.address.trim()
-    ) {
-      return NextResponse.json(
-        { error: "Please provide all required customer details." },
-        { status: 400 }
-      );
+    const firstName = cleanText(body.customer.firstName);
+    const lastName = cleanText(body.customer.lastName);
+    const phone = cleanText(body.customer.phone);
+    const email = cleanText(body.customer.email);
+    const country = cleanText(body.customer.country);
+    const city = cleanText(body.customer.city);
+    const postalCode = cleanText(body.customer.postalCode);
+    const address = cleanText(body.customer.address);
+    const billingSameAsShipping =
+      body.customer.billingSameAsShipping !== false;
+    const billingAddress = billingSameAsShipping
+      ? address
+      : cleanText(body.customer.billingAddress);
+
+    if (!LETTERS_ONLY.test(firstName) || firstName.length > 50) {
+      return badRequest("Please enter a valid first name using letters only.");
     }
 
-// Validate Full Name
-const nameRegex = /^[\p{L}\p{M}\s'-]+$/u;
+    if (!LETTERS_ONLY.test(lastName) || lastName.length > 50) {
+      return badRequest("Please enter a valid last name using letters only.");
+    }
 
-if (
-  !nameRegex.test(customer.fullName.trim()) ||
-  customer.fullName.trim().length > 80
-) {
-  return NextResponse.json(
-    { error: "Please enter a valid name using letters only." },
-    { status: 400 }
-  );
-}
-
-// Validate Phone Number
-const phoneRegex = /^[0-9]{7,15}$/;
-
-if (!phoneRegex.test(customer.phone.trim())) {
-  return NextResponse.json(
-    { error: "Please enter a valid phone number using digits only." },
-    { status: 400 }
-  );
-}
-
-// Validate City
-const cityRegex = /^[\p{L}\p{M}\s'-]+$/u;
-
-if (
-  !cityRegex.test(customer.city.trim()) ||
-  customer.city.trim().length > 60
-) {
-  return NextResponse.json(
-    { error: "Please enter a valid city name using letters only." },
-    { status: 400 }
-  );
-}
-
-
-
-    if (
-      customer.email !== undefined &&
-      typeof customer.email !== "string"
-    ) {
-      return NextResponse.json(
-        { error: "Invalid email address." },
-        { status: 400 }
+    if (!/^[0-9]{7,15}$/.test(phone)) {
+      return badRequest(
+        "Please enter a valid phone number using digits only."
       );
     }
 
     if (
-      customer.email?.trim() &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())
+      email &&
+      (email.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     ) {
-      return NextResponse.json(
-        { error: "Please provide a valid email address." },
-        { status: 400 }
+      return badRequest("Please provide a valid email address.");
+    }
+
+    if (country !== "Pakistan") {
+      return badRequest("We currently deliver only within Pakistan.");
+    }
+
+    if (!LETTERS_ONLY.test(city) || city.length > 60) {
+      return badRequest("Please enter a valid city name using letters only.");
+    }
+
+    if (!/^[0-9]{1,10}$/.test(postalCode)) {
+      return badRequest("Please enter a valid postal code using digits only.");
+    }
+
+    if (!address || address.length > 300) {
+      return badRequest(
+        "Please enter a delivery address of up to 300 characters."
       );
     }
 
-    if (!["cod", "online"].includes(paymentMethod)) {
-      return NextResponse.json(
-        { error: "Invalid payment method." },
-        { status: 400 }
+    if (!billingAddress || billingAddress.length > 300) {
+      return badRequest(
+        "Please enter a billing address of up to 300 characters."
       );
+    }
+
+    if (body.paymentMethod !== "cod") {
+      return badRequest("Only Cash on Delivery is available.");
     }
 
     // 4. Validate cart
@@ -155,9 +166,9 @@ if (
 
     const validCart = cart.map((item) => ({
       id: Number(
-        item.id ?? item.product_id ?? item.productId
+        item?.id ?? item?.product_id ?? item?.productId
       ),
-      quantity: Number(item.quantity),
+      quantity: Number(item?.quantity),
     }));
 
     if (
@@ -167,13 +178,11 @@ if (
           item.id <= 0 ||
           !Number.isInteger(item.quantity) ||
           item.quantity <= 0 ||
-                    item.quantity > MAX_QUANTITY
+          item.quantity > MAX_QUANTITY
       )
     ) {
-      console.error("Invalid cart received:", cart);
-
       return NextResponse.json(
-                { error: `Please check your bag. You can order up to ${MAX_QUANTITY} of each product.` },
+        { error: `Please check your bag. You can order up to ${MAX_QUANTITY} of each product.` },
         { status: 400 }
       );
     }
@@ -187,6 +196,29 @@ if (
       );
     }
 
+    // Count recent orders from this phone number
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+
+    const { data: recentOrders, error: recentError } = await supabaseAdmin
+      .from("orders")
+      .select("id")
+      .eq("phone", phone)
+      .gte("created_at", oneHourAgo)
+      .limit(MAX_ORDERS_PER_HOUR);
+
+    if (recentError) {
+      console.error("Recent orders check failed:", recentError);
+
+      return NextResponse.json(
+        { error: "Unable to create your order. Please try again." },
+        { status: 500 }
+      );
+    }
+
+    if (recentOrders.length >= MAX_ORDERS_PER_HOUR) {
+      return tooManyOrders();
+    }
+
     // 5. Fetch products and real prices from Supabase
     const {
       data: products,
@@ -195,12 +227,6 @@ if (
       .from("products")
       .select("id, name, price")
       .in("id", productIds);
-
-    // Diagnostic logs
-    console.log("========== REVIA ORDER DEBUG ==========");
-    console.log("Cart product IDs:", productIds);
-    console.log("Supabase product error:", productError);
-    console.log("Products found:", products);
 
     if (productError) {
       console.error("Product database query failed:", productError);
@@ -219,8 +245,6 @@ if (
           (product) => Number(product.id) === id
         )
     );
-
-    console.log("Missing product IDs:", missingIds);
 
     if (missingIds.length > 0) {
       return NextResponse.json(
@@ -270,22 +294,22 @@ if (
     } = await supabaseAdmin
       .from("orders")
       .insert({
-  customer_name: customer.fullName.trim(),
-  first_name: customer.firstName.trim(),
-  last_name: customer.lastName.trim(),
-  phone: customer.phone.trim(),
-  email: customer.email?.trim() || null,
-  country: customer.country.trim(),
-  city: customer.city.trim(),
-  postal_code: customer.postalCode.trim(),
-  address: customer.address.trim(),
-  billing_address: customer.billingAddress.trim(),
-  billing_same_as_shipping: customer.billingSameAsShipping,
-  payment_method: "COD",
-  status: "pending",
-    created_at: new Date().toISOString(),
-  total_amount: totalAmount,
-})
+        customer_name: `${firstName} ${lastName}`,
+        first_name: firstName,
+        last_name: lastName,
+        phone,
+        email: email || null,
+        country,
+        city,
+        postal_code: postalCode,
+        address,
+        billing_address: billingAddress,
+        billing_same_as_shipping: billingSameAsShipping,
+        payment_method: "COD",
+        status: "pending",
+        created_at: new Date().toISOString(),
+        total_amount: totalAmount,
+      })
       .select("id")
       .single();
 
@@ -298,7 +322,27 @@ if (
       );
     }
 
-    console.log("Order created:", order.id);
+    // Check again, in case many orders arrived at the same moment
+    const { data: earlierOrders } = await supabaseAdmin
+      .from("orders")
+      .select("id")
+      .eq("phone", phone)
+      .gte("created_at", oneHourAgo)
+      .lt("id", order.id)
+      .limit(MAX_ORDERS_PER_HOUR);
+
+    if (earlierOrders && earlierOrders.length >= MAX_ORDERS_PER_HOUR) {
+      const { error: limitDeleteError } = await supabaseAdmin
+        .from("orders")
+        .delete()
+        .eq("id", order.id);
+
+      if (limitDeleteError) {
+        console.error("Extra order cleanup failed:", limitDeleteError);
+      }
+
+      return tooManyOrders();
+    }
 
     // 9. Save individual order products
     const itemsToInsert = orderItems.map((item) => ({
@@ -335,10 +379,6 @@ if (
     }
 
     // 10. Successful order response
-    console.log("Order successfully completed:", order.id);
-    console.log("Order total:", totalAmount);
-    console.log("=======================================");
-
     return NextResponse.json(
       {
         success: true,
