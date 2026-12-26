@@ -417,6 +417,26 @@ export default function CheckoutPage() {
     );
   }
 
+  if (cart.length > 0 && products.length === 0) {
+    return (
+      <main className="checkout-page">
+        <div className="checkout-empty">
+          <p className="eyebrow">REVIA / CHECKOUT</p>
+          <h1>We could not load your products</h1>
+          <p>Your bag is safe. Please check your connection and try again.</p>
+
+          <button
+            type="button"
+            className="checkout-submit"
+            onClick={() => window.location.reload()}
+          >
+            TRY AGAIN
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   if (cartProducts.length === 0) {
     return (
       <main className="checkout-page">
