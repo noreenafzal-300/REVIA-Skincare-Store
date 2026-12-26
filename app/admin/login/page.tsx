@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -53,68 +54,68 @@ export default function AdminLogin() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f8fa] flex items-center justify-center px-5">
-      <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-semibold tracking-[5px] text-[#14243a]">
-            REVIA
-          </h1>
-          <p className="text-gray-500 mt-2">Administration Portal</p>
-        </div>
+    <main className="admin-page admin-login">
+      <div className="admin-panel w-full max-w-md p-8 md:p-10">
+        <Image
+          src="/images/revia-logo.webp"
+          alt="REVIA Skincare"
+          width={240}
+          height={240}
+          loading="eager"
+          className="logo-image mx-auto mb-8"
+        />
 
-        <h2 className="text-xl font-semibold text-[#14243a] mb-2">
-          Admin Login
-        </h2>
-
-        <p className="text-sm text-gray-500 mb-6">
+        <h1>Admin Login</h1>
+        <p className="mt-2 mb-8 text-muted">
           Sign in to manage your REVIA store.
         </p>
 
         <form onSubmit={handleLogin} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label htmlFor="admin-email" className="mb-2 block font-medium">
               Email Address
             </label>
             <input
+              id="admin-email"
               type="email"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Admin email"
-              className="w-full border rounded-lg p-3 outline-none focus:border-[#14243a]"
+              className="admin-input"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label htmlFor="admin-password" className="mb-2 block font-medium">
               Password
             </label>
             <input
+              id="admin-password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter password"
-              className="w-full border rounded-lg p-3 outline-none focus:border-[#14243a]"
+              className="admin-input"
             />
           </div>
 
           {error && (
-            <p className="text-sm text-red-600">{error}</p>
+            <p role="alert" className="text-sm text-error">{error}</p>
           )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#14243a] text-white py-3 rounded-lg hover:bg-[#243d5c] disabled:opacity-60"
+            className="button w-full"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
-        <p className="text-xs text-center text-gray-400 mt-7">
-          REVIA Secure Administration
-        </p>
       </div>
     </main>
   );

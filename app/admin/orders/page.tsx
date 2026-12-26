@@ -150,39 +150,39 @@ export default function AdminOrders() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f8fa] px-8 pb-8 pt-20">
-      <div className="max-w-6xl mx-auto">
+    <main className="admin-page">
+      <div className="mx-auto max-w-6xl">
         <button
           type="button"
           onClick={() => router.push("/admin")}
-          className="text-[#14243a] mb-6"
+          className="text-button mb-6"
         >
-          ← Back to Dashboard
+          Back to Dashboard
         </button>
 
-        <h1 className="text-3xl font-semibold text-[#14243a] mb-2">
+        <h1 className="mb-2">
           REVIA Orders
         </h1>
-        <p className="text-gray-500 mb-8">
+        <p className="text-muted mb-8">
           Latest 200 orders. Click View to see products and address.
         </p>
 
         {loading && <p>Loading orders...</p>}
-        {error && <p className="text-red-600">{error}</p>}
+        {error && <p className="text-error">{error}</p>}
 
         <p
           role="status"
           className={`mb-4 min-h-6 ${
-            statusFailed ? "text-red-600" : "text-green-700"
+            statusFailed ? "text-error" : "text-success"
           }`}
         >
           {statusMessage}
         </p>
 
         {!loading && !error && (
-          <div className="bg-white rounded-xl shadow-sm overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-gray-100">
+          <div className="admin-panel admin-table">
+            <table className="w-full text-left">
+              <thead>
                 <tr>
                   <th className="p-4">Order</th>
                   <th className="p-4">Date</th>
@@ -212,7 +212,8 @@ export default function AdminOrders() {
                         <td className="p-4">
                           <select
                             aria-label={`Status of order ${order.id}`}
-                            className="border rounded-lg p-2 bg-white capitalize"
+                            className="admin-status"
+                            data-status={order.status}
                             value={order.status}
                             disabled={savingOrderId !== null}
                             onChange={(event) =>
@@ -234,7 +235,7 @@ export default function AdminOrders() {
                         <td className="p-4">
                           <button
                             type="button"
-                            className="underline text-[#14243a]"
+                            className="text-button"
                             aria-expanded={isOpen}
                             onClick={() =>
                               setOpenOrderId(isOpen ? null : order.id)
@@ -246,16 +247,16 @@ export default function AdminOrders() {
                       </tr>
 
                       {isOpen && (
-                        <tr className="bg-[#f7f8fa]">
+                        <tr className="bg-mist">
                           <td colSpan={8} className="p-6">
                             <div className="grid gap-8 md:grid-cols-2">
                               <div>
-                                <h2 className="font-semibold text-[#14243a] mb-3">
+                                <h2 className="mb-3 text-xl">
                                   Products to pack
                                 </h2>
 
                                 {order.items.length === 0 ? (
-                                  <p className="text-red-600">
+                                  <p className="text-error">
                                     No products were saved for this order.
                                   </p>
                                 ) : (
@@ -279,7 +280,7 @@ export default function AdminOrders() {
                               </div>
 
                               <div>
-                                <h2 className="font-semibold text-[#14243a] mb-3">
+                                <h2 className="mb-3 text-xl">
                                   Deliver to
                                 </h2>
                                 <p>{order.customer_name}</p>
@@ -308,7 +309,7 @@ export default function AdminOrders() {
             </table>
 
             {orders.length === 0 && (
-              <p className="p-6 text-gray-500">No orders found.</p>
+              <p className="p-6 text-muted">No orders found.</p>
             )}
           </div>
         )}

@@ -1,11 +1,10 @@
-import Link from "next/link";
+import MessagePage from "@/components/MessagePage";
 
 export default function NotFound() {
   return (
-    <main className="product-not-found">
-      <h1>Page Not Found</h1>
-      <p>This page or product does not exist.</p>
-      <Link href="/">Return to REVIA Homepage</Link>
-    </main>
+    <MessagePage
+      title="Page Not Found"
+      text="This page or product does not exist. Our collection is waiting for you."
+    />
   );
 }

@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
+import { Check } from "lucide-react";
+import { clearBag, saveBag, useBag } from "@/lib/bag";
+import type { BagItem } from "@/lib/bag";
 import { PRODUCT_SIZES } from "@/lib/product-sizes";
 import { FREE_DELIVERY_FROM, formatDeliveryFee, getDeliveryFee } from "@/lib/delivery";
 
@@ -14,11 +18,6 @@ type Product = {
   image_url: string;
   category: string;
   size: string;
-};
-
-type CartItem = {
-  id: number;
-  quantity: number;
 };
 
 type OrderResult = {
@@ -77,7 +76,7 @@ function PakistanFlag() {
       width="24"
       height="16"
       aria-hidden="true"
-      className="shrink-0 border border-[#d9dce0]"
+      className="shrink-0 border border-line"
     >
       <rect width="900" height="600" fill="#ffffff" />
       <rect x="225" width="675" height="600" fill="#01411c" />
@@ -92,7 +91,7 @@ function PakistanFlag() {
 }
 
 export default function CheckoutPage() {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const cart = useBag();
   const [products, setProducts] = useState<Product[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
@@ -118,28 +117,6 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     async function loadCheckout() {
-      try {
-        const savedCart = localStorage.getItem("revia-cart");
-
-        if (savedCart) {
-          const parsedCart = JSON.parse(savedCart);
-
-          if (Array.isArray(parsedCart)) {
-            const validCart = parsedCart.filter(
-              (item) =>
-                Number.isInteger(item.id) &&
-                item.id > 0 &&
-                Number.isInteger(item.quantity) &&
-                item.quantity > 0
-            );
-
-            setCart(validCart);
-          }
-        }
-      } catch {
-        localStorage.removeItem("revia-cart");
-      }
-
       try {
         const { data, error } = await (
           await import("@/lib/supabase")
@@ -373,17 +350,19 @@ export default function CheckoutPage() {
         return;
       }
 
-      localStorage.removeItem("revia-cart");
       localStorage.removeItem("revia-checkout");
 
-      setCart([]);
-
-      setOrderResult({
-        orderId: result.orderId,
-        totalAmount: Number(result.totalAmount),
-        deliveryFee: Number(result.deliveryFee) || 0,
-        createdAt: result.createdAt || new Date().toISOString(),
-      });
+      // Show the thank-you page first, then empty the bag behind it.
+      flushSync(() =>
+        setOrderResult({
+          orderId: result.orderId,
+          totalAmount: Number(result.totalAmount),
+          deliveryFee: Number(result.deliveryFee) || 0,
+          createdAt: result.createdAt || new Date().toISOString(),
+        })
+      );
+      clearBag();
+      window.scrollTo({ top: 0, behavior: "instant" });
     } catch {
       setMessage("Unable to connect to the server. Please try again.");
     } finally {
@@ -397,7 +376,7 @@ export default function CheckoutPage() {
       product: products.find((product) => product.id === item.id),
     }))
     .filter(
-      (item): item is CartItem & { product: Product } =>
+      (item): item is BagItem & { product: Product } =>
         item.product !== undefined
     );
 
@@ -409,12 +388,9 @@ export default function CheckoutPage() {
         );
 
   function removeUnavailableItems() {
-    const updatedCart = cart.filter((item) =>
-      products.some((product) => product.id === item.id)
+    saveBag(
+      cart.filter((item) => products.some((product) => product.id === item.id))
     );
-
-    setCart(updatedCart);
-    localStorage.setItem("revia-cart", JSON.stringify(updatedCart));
     setMessage("");
   }
 
@@ -444,7 +420,9 @@ export default function CheckoutPage() {
     return (
       <main className="checkout-page">
         <div className="checkout-success">
-          <p className="eyebrow">REVIA / ORDER CONFIRMATION</p>
+          <span className="success-mark">
+            <Check size={30} strokeWidth={1.3} aria-hidden="true" />
+          </span>
           <h1>Thank You for Your Order!</h1>
           <p>Your REVIA order has been saved successfully.</p>
 
@@ -475,8 +453,8 @@ export default function CheckoutPage() {
 
           <p>Our team can now review your order.</p>
 
-          <Link href="/" className="checkout-submit">
-            BACK TO REVIA HOMEPAGE
+          <Link href="/" className="button checkout-submit">
+            Back to REVIA homepage
           </Link>
         </div>
       </main>
@@ -487,16 +465,15 @@ export default function CheckoutPage() {
     return (
       <main className="checkout-page">
         <div className="checkout-empty">
-          <p className="eyebrow">REVIA / CHECKOUT</p>
           <h1>We could not load your products</h1>
           <p>Your bag is safe. Please check your connection and try again.</p>
 
           <button
             type="button"
-            className="checkout-submit"
+            className="button checkout-submit"
             onClick={() => window.location.reload()}
           >
-            TRY AGAIN
+            Try again
           </button>
         </div>
       </main>
@@ -507,12 +484,11 @@ export default function CheckoutPage() {
     return (
       <main className="checkout-page">
         <div className="checkout-empty">
-          <p className="eyebrow">REVIA / SHOPPING BAG</p>
           <h1>Your bag is empty</h1>
           <p>Please add products before proceeding to checkout.</p>
 
-          <Link href="/#shop" className="checkout-submit">
-            CONTINUE SHOPPING
+          <Link href="/#shop" className="button checkout-submit">
+            Continue shopping
           </Link>
         </div>
       </main>
@@ -523,7 +499,6 @@ export default function CheckoutPage() {
     <main className="checkout-page">
       <div className="checkout-container">
         <header className="checkout-heading">
-          <p className="eyebrow">REVIA / SECURE CHECKOUT</p>
           <h1>Complete Your Order</h1>
           <p>Almost there. Enter your details to complete your purchase.</p>
         </header>
@@ -559,7 +534,7 @@ export default function CheckoutPage() {
                 <div className="flex">
                   <span
                     id="phone-country-code"
-                    className="flex shrink-0 items-center gap-2 rounded-l-[3px] border border-r-0 border-[#d9dce0] bg-[#f5f4f0] px-3 text-[13px] font-semibold text-[#142b49]"
+                    className="phone-country"
                   >
                     <PakistanFlag />
                     <span className="sr-only">Pakistan</span>
@@ -576,7 +551,6 @@ export default function CheckoutPage() {
                     maxLength={20}
                     autoComplete="tel"
                     aria-describedby="phone-country-code"
-                    className="rounded-l-none!"
                     required
                   />
                 </div>
@@ -786,7 +760,7 @@ export default function CheckoutPage() {
                 <p>Some products in your bag are no longer available.</p>
                 <button
                   type="button"
-                  className="cart-page-remove"
+                  className="text-button"
                   onClick={removeUnavailableItems}
                 >
                   Remove unavailable products
@@ -802,10 +776,10 @@ export default function CheckoutPage() {
 
             <button
               type="submit"
-              className="checkout-submit"
+              className="button checkout-submit"
               disabled={submitting}
             >
-              {submitting ? "PLACING YOUR ORDER..." : "COMPLETE ORDER"}
+              {submitting ? "Placing your order..." : "Complete order"}
             </button>
 
             <p className="checkout-disclaimer">
@@ -869,7 +843,7 @@ export default function CheckoutPage() {
             </p>
 
             <Link href="/cart" className="checkout-edit-cart">
-              ← RETURN TO SHOPPING BAG
+              Return to shopping bag
             </Link>
           </aside>
         </div>

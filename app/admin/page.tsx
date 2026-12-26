@@ -34,40 +34,36 @@ export default function AdminDashboard() {
   }
 
   if (loading) {
-    return <main className="p-10">Loading Admin Dashboard...</main>;
+    return <main className="admin-page">Loading Admin Dashboard...</main>;
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f8fa] p-8">
-      <div className="max-w-6xl mx-auto">
-        <header className="flex justify-between items-center mb-10">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-[5px] text-[#14243a]">
-              REVIA
-            </h1>
-            <p className="text-gray-500 mt-2">Admin Dashboard</p>
-          </div>
+    <main className="admin-page">
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
+          <h1>Admin Dashboard</h1>
 
           <button
             onClick={handleLogout}
-            className="bg-[#14243a] text-white px-5 py-3 rounded-lg"
+            type="button"
+            className="button button-outline"
           >
             Logout
           </button>
         </header>
 
-        <section className="bg-white rounded-2xl p-8 shadow-sm">
-          <h2 className="text-2xl font-semibold text-[#14243a]">
+        <section className="admin-panel p-8 md:p-12">
+          <h2>
             Welcome to REVIA Admin
           </h2>
 
-          <p className="text-gray-500 mt-3">
+          <p className="mt-3 text-muted">
             Signed in as: {email}
           </p>
 
           <Link
             href="/admin/orders"
-            className="inline-block mt-6 bg-[#14243a] text-white! px-5 py-3 rounded-lg"
+            className="button mt-8"
           >
             View Orders
           </Link>

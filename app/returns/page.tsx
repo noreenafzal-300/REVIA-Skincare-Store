@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <InfoPage title="Returns">
+    <InfoPage title="Returns" lead="What to do if something is not right.">
       <h2>Damaged or wrong products</h2>
       <p>
         If a product arrives damaged, or is not what you ordered, please{" "}

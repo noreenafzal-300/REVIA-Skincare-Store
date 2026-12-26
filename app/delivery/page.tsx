@@ -9,7 +9,10 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <InfoPage title="Delivery">
+    <InfoPage
+      title="Delivery"
+      lead="What delivery costs and how you pay."
+    >
       <h2>Where we deliver</h2>
       <p>We deliver within Pakistan only.</p>
 

@@ -9,11 +9,12 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <InfoPage title="Contact Us">
-      <p>
-        Do you have a question about a product or your order? Please include
-        your order number if you have one.
-      </p>
+    <InfoPage
+      title="Contact Us"
+      lead="Do you have a question about a product or your order?"
+    >
+      <h2>Write to us</h2>
+      <p>Please include your order number if you have one.</p>
 
       {CONTACT_EMAIL && (
         <p>

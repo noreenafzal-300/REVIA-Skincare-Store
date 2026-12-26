@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import MessagePage from "@/components/MessagePage";
 import ProductDetail from "@/components/ProductDetail";
 import { getProducts } from "@/lib/products";
 
@@ -31,11 +31,10 @@ async function ProductContent({ params }: PageProps) {
 
   if (products.length === 0) {
     return (
-      <main className="product-not-found">
-        <h1>We could not load this product</h1>
-        <p>Please try again in a few minutes.</p>
-        <Link href="/">Return to REVIA Homepage</Link>
-      </main>
+      <MessagePage
+        title="We could not load this product"
+        text="Please try again in a few minutes."
+      />
     );
   }
 
@@ -43,15 +42,24 @@ async function ProductContent({ params }: PageProps) {
 
   if (!product) notFound();
 
-  return <ProductDetail product={product} />;
+  return (
+    <ProductDetail
+      key={product.id}
+      product={product}
+      otherProducts={products.filter((item) => item.id !== product.id)}
+    />
+  );
 }
 
 export default function ProductDetailPage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
-        <main className="product-not-found">
-          <h1>Loading Product...</h1>
+        <main className="product-detail-page" aria-busy="true">
+          <div className="product-detail-container">
+            <div className="product-detail-image" />
+            <p role="status">Loading product...</p>
+          </div>
         </main>
       }
     >

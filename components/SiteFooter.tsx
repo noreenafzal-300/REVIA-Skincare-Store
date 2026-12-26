@@ -92,7 +92,7 @@ export default function SiteFooter() {
           © 2026 REVIA Skincare. All rights reserved.
           {SHOW_DEMO_NOTICE && " Portfolio project."}
         </p>
-        <p className="mt-2! flex justify-center gap-5">
+        <p className="footer-help">
           <Link href="/delivery">Delivery</Link>
           <Link href="/returns">Returns</Link>
           <Link href="/privacy">Privacy</Link>

@@ -9,7 +9,10 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <InfoPage title="Privacy">
+    <InfoPage
+      title="Privacy"
+      lead="What we save about you, and why."
+    >
       <h2>What we collect</h2>
       <p>
         When you order, we save your name, phone number, address, the products

@@ -1,11 +1,12 @@
-
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { MAX_QUANTITY } from "@/lib/cart-limits";
+import QuantityControl from "@/components/ui/quantity-control";
+import { saveBag, useBag } from "@/lib/bag";
+import type { BagItem } from "@/lib/bag";
 import { PRODUCT_SIZES } from "@/lib/product-sizes";
 import { FREE_DELIVERY_FROM, formatDeliveryFee, getDeliveryFee } from "@/lib/delivery";
 
@@ -19,43 +20,14 @@ type Product = {
   size: string;
 };
 
-type CartItem = {
-  id: number;
-  quantity: number;
-};
-
 export default function CartPage() {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const cart = useBag();
   const [products, setProducts] = useState<Product[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     async function loadCartAndProducts() {
-      try {
-        const savedCart = localStorage.getItem("revia-cart");
-
-        if (savedCart) {
-          const parsedCart = JSON.parse(savedCart);
-
-          if (Array.isArray(parsedCart)) {
-            const validCart = parsedCart.filter(
-              (item) =>
-                Number.isInteger(item.id) &&
-                item.id > 0 &&
-                Number.isInteger(item.quantity) &&
-                item.quantity > 0
-            );
-
-            setCart(validCart);
-          }
-        } else {
-          setCart([]);
-        }
-      } catch {
-        localStorage.removeItem("revia-cart");
-      }
-
       const { data, error } = await supabase
         .from("products")
         .select("id, name, description, price, image_url, category")
@@ -83,36 +55,12 @@ export default function CartPage() {
     loadCartAndProducts();
   }, []);
 
-  function updateCart(updatedCart: CartItem[]) {
-    setCart(updatedCart);
-    localStorage.setItem("revia-cart", JSON.stringify(updatedCart));
-  }
-
-  function increaseQuantity(id: number) {
-    const updatedCart = cart.map((item) =>
-      item.id === id
-        ? { ...item, quantity: Math.min(item.quantity + 1, MAX_QUANTITY) }
-        : item
+  function changeQuantity(id: number, quantity: number) {
+    saveBag(
+      cart
+        .map((item) => (item.id === id ? { ...item, quantity } : item))
+        .filter((item) => item.quantity > 0)
     );
-
-    updateCart(updatedCart);
-  }
-
-  function decreaseQuantity(id: number) {
-    const updatedCart = cart
-      .map((item) =>
-        item.id === id
-          ? { ...item, quantity: item.quantity - 1 }
-          : item
-      )
-      .filter((item) => item.quantity > 0);
-
-    updateCart(updatedCart);
-  }
-
-  function removeProduct(id: number) {
-    const updatedCart = cart.filter((item) => item.id !== id);
-    updateCart(updatedCart);
   }
 
   const cartProducts = cart
@@ -121,7 +69,7 @@ export default function CartPage() {
       product: products.find((product) => product.id === item.id),
     }))
     .filter(
-      (item): item is CartItem & { product: Product } =>
+      (item): item is BagItem & { product: Product } =>
         item.product !== undefined
     );
 
@@ -133,7 +81,7 @@ export default function CartPage() {
         );
 
   function removeUnavailableItems() {
-    updateCart(
+    saveBag(
       cart.filter((item) =>
         products.some((product) => product.id === item.id)
       )
@@ -155,21 +103,21 @@ export default function CartPage() {
 
   if (!loaded) {
     return (
-      <div className="cart-page">
-        <p>Loading your bag...</p>
-      </div>
+      <main className="cart-page" aria-busy="true">
+        <p role="status">Loading your bag...</p>
+      </main>
     );
   }
 
   return (
     <main className="cart-page">
       <div className="cart-page-container">
-        <p className="eyebrow">REVIA SHOPPING BAG</p>
-
         <h1>Your Shopping Bag</h1>
 
         <p className="cart-item-count">
-          {totalItems} {totalItems === 1 ? "item" : "items"} in your bag
+          {error
+            ? "Your bag is safe."
+            : `${totalItems} ${totalItems === 1 ? "item" : "items"} in your bag`}
         </p>
 
         {unavailableItems.length > 0 && (
@@ -177,7 +125,7 @@ export default function CartPage() {
             <p>Some products in your bag are no longer available.</p>
             <button
               type="button"
-              className="cart-page-remove"
+              className="text-button"
               onClick={removeUnavailableItems}
             >
               Remove unavailable products
@@ -189,8 +137,12 @@ export default function CartPage() {
           <div className="cart-empty">
             <h2>Something went wrong.</h2>
             <p>{error}</p>
-            <button onClick={() => window.location.reload()}>
-              TRY AGAIN
+            <button
+              type="button"
+              className="button"
+              onClick={() => window.location.reload()}
+            >
+              Try again
             </button>
           </div>
         ) : cart.length === 0 ? (
@@ -198,8 +150,8 @@ export default function CartPage() {
             <h2>Your bag is currently empty.</h2>
             <p>Discover your skincare essentials with REVIA.</p>
 
-            <Link href="/#shop" className="cart-shop-button">
-              CONTINUE SHOPPING
+            <Link href="/#shop" className="button">
+              Continue shopping
             </Link>
           </div>
         ) : cartProducts.length === 0 ? (
@@ -207,8 +159,8 @@ export default function CartPage() {
             <h2>Your products are unavailable.</h2>
             <p>Please check the products in your bag.</p>
 
-            <Link href="/#shop" className="cart-shop-button">
-              CONTINUE SHOPPING
+            <Link href="/#shop" className="button">
+              Continue shopping
             </Link>
           </div>
         ) : (
@@ -240,28 +192,19 @@ export default function CartPage() {
                     </p>
 
                     <div className="cart-page-actions">
-                      <div className="cart-page-quantity">
-                        <button
-                          onClick={() => decreaseQuantity(item.id)}
-                          aria-label="Decrease quantity"
-                        >
-                          −
-                        </button>
-
-                        <span>{item.quantity}</span>
-
-                        <button
-                          onClick={() => increaseQuantity(item.id)}
-                          disabled={item.quantity >= MAX_QUANTITY}
-                          aria-label="Increase quantity"
-                        >
-                          +
-                        </button>
-                      </div>
+                      <QuantityControl
+                        name={item.product.name}
+                        quantity={item.quantity}
+                        onChange={(quantity) =>
+                          changeQuantity(item.id, quantity)
+                        }
+                      />
 
                       <button
-                        className="cart-page-remove"
-                        onClick={() => removeProduct(item.id)}
+                        type="button"
+                        className="text-button"
+                        onClick={() => changeQuantity(item.id, 0)}
+                        aria-label={`Remove ${item.product.name}`}
                       >
                         Remove
                       </button>
@@ -305,13 +248,13 @@ export default function CartPage() {
 
               <Link
                 href="/checkout"
-                className="cart-checkout-button"
+                className="button cart-checkout-button"
               >
-                PROCEED TO CHECKOUT
+                Proceed to checkout
               </Link>
 
               <Link href="/#shop" className="cart-continue-link">
-                Continue Shopping
+                Continue shopping
               </Link>
             </aside>
           </div>
