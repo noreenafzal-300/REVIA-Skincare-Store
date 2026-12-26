@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { MAX_QUANTITY } from "@/lib/cart-limits";
+import { PRODUCT_SIZES } from "@/lib/product-sizes";
+import { FREE_DELIVERY_FROM, formatDeliveryFee, getDeliveryFee } from "@/lib/delivery";
 
 type Product = {
   id: number;
@@ -45,7 +47,7 @@ export default function CartPage() {
                 item.quantity > 0
             );
 
-                        setCart(validCart);
+            setCart(validCart);
           }
         } else {
           setCart([]);
@@ -65,19 +67,12 @@ export default function CartPage() {
         return;
       }
 
-      const sizeMap: Record<string, string> = {
-        "Gentle Purifying Facial Cleanser": "200 ml",
-        "Hyaluronic Acid Serum": "30 ml",
-        "Advanced Hydrating Moisturizer": "50 ml",
-        "Advanced Eye Cream": "15 ml",
-      };
-
       const formattedProducts: Product[] = (data || []).map(
         (product) => ({
           ...product,
           price: Number(product.price),
           image_url: encodeURI(product.image_url),
-          size: sizeMap[product.name] || "",
+          size: PRODUCT_SIZES[product.name] || "",
         })
       );
 
@@ -96,7 +91,7 @@ export default function CartPage() {
   function increaseQuantity(id: number) {
     const updatedCart = cart.map((item) =>
       item.id === id
-           ? { ...item, quantity: Math.min(item.quantity + 1, MAX_QUANTITY) }
+        ? { ...item, quantity: Math.min(item.quantity + 1, MAX_QUANTITY) }
         : item
     );
 
@@ -129,6 +124,7 @@ export default function CartPage() {
       (item): item is CartItem & { product: Product } =>
         item.product !== undefined
     );
+
   const unavailableItems =
     products.length === 0
       ? []
@@ -144,7 +140,6 @@ export default function CartPage() {
     );
   }
 
-
   const totalItems = cartProducts.reduce(
     (total, item) => total + item.quantity,
     0
@@ -155,6 +150,8 @@ export default function CartPage() {
       total + item.product.price * item.quantity,
     0
   );
+
+  const deliveryFee = getDeliveryFee(subtotal);
 
   if (!loaded) {
     return (
@@ -174,6 +171,7 @@ export default function CartPage() {
         <p className="cart-item-count">
           {totalItems} {totalItems === 1 ? "item" : "items"} in your bag
         </p>
+
         {unavailableItems.length > 0 && (
           <div className="checkout-message" role="alert">
             <p>Some products in your bag are no longer available.</p>
@@ -252,7 +250,7 @@ export default function CartPage() {
 
                         <span>{item.quantity}</span>
 
-                                               <button
+                        <button
                           onClick={() => increaseQuantity(item.id)}
                           disabled={item.quantity >= MAX_QUANTITY}
                           aria-label="Increase quantity"
@@ -290,18 +288,19 @@ export default function CartPage() {
 
               <div className="cart-summary-line">
                 <span>Delivery</span>
-                <span>Calculated at checkout</span>
+                <span>{formatDeliveryFee(deliveryFee)}</span>
               </div>
 
               <div className="cart-summary-line">
-                <strong>Subtotal</strong>
+                <strong>Total</strong>
                 <strong>
-                  PKR {subtotal.toLocaleString("en-PK")}
+                  PKR {(subtotal + deliveryFee).toLocaleString("en-PK")}
                 </strong>
               </div>
 
               <p className="cart-summary-note">
-                Delivery charges will be confirmed at checkout.
+                Free delivery on orders of PKR{" "}
+                {FREE_DELIVERY_FROM.toLocaleString("en-PK")} or more.
               </p>
 
               <Link

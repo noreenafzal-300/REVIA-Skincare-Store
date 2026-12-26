@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { MAX_QUANTITY } from "@/lib/cart-limits";
+import { getDeliveryFee } from "@/lib/delivery";
 
 
 type CartItem = {
@@ -282,11 +283,14 @@ export async function POST(request: Request) {
     });
 
     // 7. Calculate total using actual database prices
-    const totalAmount = orderItems.reduce(
+    const subtotal = orderItems.reduce(
       (total, item) =>
         total + item.unit_price * item.quantity,
       0
     );
+
+    const deliveryFee = getDeliveryFee(subtotal);
+    const totalAmount = subtotal + deliveryFee;
 
     // 8. Create order
     const createdAt = new Date().toISOString();
@@ -387,6 +391,7 @@ export async function POST(request: Request) {
         success: true,
         orderId: order.id,
         totalAmount,
+        deliveryFee,
         createdAt,
         message: "Your order has been saved successfully.",
       },

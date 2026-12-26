@@ -7,7 +7,8 @@ import { usePathname } from "next/navigation";
 export default function HomeButton() {
   const pathname = usePathname();
 
-  if (pathname === "/") {
+  // Shop pages use the site header instead.
+  if (!pathname.startsWith("/admin")) {
     return null;
   }
 

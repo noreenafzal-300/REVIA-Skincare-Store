@@ -47,6 +47,16 @@ function formatDate(value: string | null) {
   });
 }
 
+// The part of the total that is not products.
+function getDeliveryPaid(order: Order) {
+  const products = order.items.reduce(
+    (total, item) => total + Number(item.unit_price) * item.quantity,
+    0
+  );
+
+  return Number(order.total_amount) - products;
+}
+
 export default function AdminOrders() {
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -258,6 +268,14 @@ export default function AdminOrders() {
                                     ))}
                                   </ul>
                                 )}
+
+                                {order.items.length > 0 &&
+                                  getDeliveryPaid(order) > 0 && (
+                                    <p className="mt-3">
+                                      Delivery:{" "}
+                                      {formatPrice(getDeliveryPaid(order))}
+                                    </p>
+                                  )}
                               </div>
 
                               <div>

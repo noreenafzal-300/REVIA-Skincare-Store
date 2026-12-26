@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { PRODUCT_SIZES } from "@/lib/product-sizes";
+import { FREE_DELIVERY_FROM, formatDeliveryFee, getDeliveryFee } from "@/lib/delivery";
 
 type Product = {
   id: number;
@@ -22,6 +24,7 @@ type CartItem = {
 type OrderResult = {
   orderId: number;
   totalAmount: number;
+  deliveryFee: number;
   createdAt: string;
 };
 
@@ -151,19 +154,12 @@ export default function CheckoutPage() {
           return;
         }
 
-        const sizeMap: Record<string, string> = {
-          "Gentle Purifying Facial Cleanser": "200 ml",
-          "Hyaluronic Acid Serum": "30 ml",
-          "Advanced Hydrating Moisturizer": "50 ml",
-          "Advanced Eye Cream": "15 ml",
-        };
-
         const formattedProducts: Product[] = (data || []).map(
           (product) => ({
             ...product,
             price: Number(product.price),
             image_url: encodeURI(product.image_url),
-            size: sizeMap[product.name] || "",
+            size: PRODUCT_SIZES[product.name] || "",
           })
         );
 
@@ -385,6 +381,7 @@ export default function CheckoutPage() {
       setOrderResult({
         orderId: result.orderId,
         totalAmount: Number(result.totalAmount),
+        deliveryFee: Number(result.deliveryFee) || 0,
         createdAt: result.createdAt || new Date().toISOString(),
       });
     } catch {
@@ -431,6 +428,8 @@ export default function CheckoutPage() {
     0
   );
 
+  const deliveryFee = getDeliveryFee(subtotal);
+
   if (!loaded) {
     return (
       <main className="checkout-page">
@@ -458,6 +457,10 @@ export default function CheckoutPage() {
             </p>
             <p>
               Order Time: <strong>{orderDate.time}</strong>
+            </p>
+            <p>
+              Delivery:{" "}
+              <strong>{formatDeliveryFee(orderResult.deliveryFee)}</strong>
             </p>
             <p>
               Order Total:{" "}
@@ -586,7 +589,7 @@ export default function CheckoutPage() {
                 <span>02</span>
                 <div>
                   <h2>Delivery</h2>
-                  <p>Enter the address where you'd like your order delivered.</p>
+                  <p>Enter the address where you would like your order delivered.</p>
                 </div>
               </div>
 
@@ -690,17 +693,20 @@ export default function CheckoutPage() {
               <div className="checkout-section-heading">
                 <span>03</span>
                 <div>
-                  <h2>Shipping method</h2>
-                  <p>Your delivery charge will be confirmed by REVIA.</p>
+                  <h2>Delivery method</h2>
+                  <p>We deliver across Pakistan.</p>
                 </div>
               </div>
 
               <div className="checkout-choice checkout-choice-selected">
                 <div>
                   <strong>Standard delivery</strong>
-                  <small>Delivery charges to be confirmed separately.</small>
+                  <small>
+                    Free on orders of PKR{" "}
+                    {FREE_DELIVERY_FROM.toLocaleString("en-PK")} or more.
+                  </small>
                 </div>
-                <strong>To be confirmed</strong>
+                <strong>{formatDeliveryFee(deliveryFee)}</strong>
               </div>
             </section>
 
@@ -847,18 +853,19 @@ export default function CheckoutPage() {
             </div>
 
             <div className="checkout-total">
-              <span>Shipping</span>
-              <strong>To be confirmed</strong>
+              <span>Delivery</span>
+              <strong>{formatDeliveryFee(deliveryFee)}</strong>
             </div>
 
             <div className="checkout-grand-total">
-              <span>Subtotal before delivery</span>
-              <strong>PKR {subtotal.toLocaleString("en-PK")}</strong>
+              <span>Total</span>
+              <strong>
+                PKR {(subtotal + deliveryFee).toLocaleString("en-PK")}
+              </strong>
             </div>
 
             <p className="checkout-summary-note">
-              Delivery charges are not included in this subtotal. REVIA will
-              confirm the delivery amount separately.
+              You pay this amount in cash when your order arrives.
             </p>
 
             <Link href="/cart" className="checkout-edit-cart">

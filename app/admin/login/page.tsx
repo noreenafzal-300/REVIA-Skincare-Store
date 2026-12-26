@@ -35,7 +35,7 @@ export default function AdminLogin() {
       return;
     }
 
-        // The server sends accounts without admin access away from /admin.
+    // The server sends accounts without admin access away from /admin.
     const adminCheck = await fetch("/admin", {
       redirect: "manual",
       cache: "no-store",

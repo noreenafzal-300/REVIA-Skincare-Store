@@ -59,8 +59,10 @@ export async function GET(request: NextRequest) {
       .limit(200);
 
     if (ordersError) {
+      console.error("Loading orders failed:", ordersError);
+
       return NextResponse.json(
-        { error: ordersError.message },
+        { error: "Unable to load orders." },
         { status: 500 }
       );
     }
@@ -73,8 +75,10 @@ export async function GET(request: NextRequest) {
       .in("order_id", orderIds);
 
     if (itemsError) {
+      console.error("Loading orders failed:", itemsError);
+
       return NextResponse.json(
-        { error: itemsError.message },
+        { error: "Unable to load orders." },
         { status: 500 }
       );
     }
