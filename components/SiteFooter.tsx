@@ -64,11 +64,10 @@ export default function SiteFooter() {
         </div>
 
         <nav className="footer-links" aria-label="Footer navigation">
+          <Link href="/">Home</Link>
           <Link href="/#shop">Shop</Link>
+          <Link href="/#about">About</Link>
           <Link href="/contact">Contact</Link>
-          <Link href="/delivery">Delivery</Link>
-          <Link href="/returns">Returns</Link>
-          <Link href="/privacy">Privacy</Link>
         </nav>
 
         {socialIcons.length > 0 && (
@@ -89,12 +88,15 @@ export default function SiteFooter() {
       </div>
 
       <div className="footer-bottom">
-        {SHOW_DEMO_NOTICE && (
-          <p>
-            Portfolio project. Products and orders are for demonstration only.
-          </p>
-        )}
-        <p>© 2026 REVIA Skincare. All rights reserved.</p>
+        <p>
+          © 2026 REVIA Skincare. All rights reserved.
+          {SHOW_DEMO_NOTICE && " Portfolio project."}
+        </p>
+        <p className="mt-2! flex justify-center gap-5">
+          <Link href="/delivery">Delivery</Link>
+          <Link href="/returns">Returns</Link>
+          <Link href="/privacy">Privacy</Link>
+        </p>
       </div>
     </footer>
   );
