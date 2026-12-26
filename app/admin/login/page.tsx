@@ -35,6 +35,19 @@ export default function AdminLogin() {
       return;
     }
 
+        // The server sends accounts without admin access away from /admin.
+    const adminCheck = await fetch("/admin", {
+      redirect: "manual",
+      cache: "no-store",
+    });
+
+    if (adminCheck.type === "opaqueredirect") {
+      await supabase.auth.signOut();
+      setError("This account does not have admin access.");
+      setLoading(false);
+      return;
+    }
+
     router.push("/admin");
     router.refresh();
   }
