@@ -94,10 +94,7 @@ export default function HomePage() {
       </section>
 
       <section className="products-section" id="shop">
-        <div className="section-heading">
-          <h2>Our Skincare Collection</h2>
-          <p>Discover the REVIA skincare essentials.</p>
-        </div>
+        <h2>Our Skincare Collection</h2>
 
         {products.length > 0 ? (
           <div className="product-grid">
@@ -112,10 +109,6 @@ export default function HomePage() {
               : "Loading REVIA products..."}
           </p>
         )}
-
-        <p className="price-note">
-          Prices are displayed in Pakistani Rupees (PKR).
-        </p>
       </section>
 
       <section className="experience-section" id="experience">
