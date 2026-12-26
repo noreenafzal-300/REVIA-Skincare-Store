@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { MAX_QUANTITY } from "@/lib/cart-limits";
@@ -111,9 +112,9 @@ export async function POST(request: Request) {
       return badRequest("Please enter a valid last name using letters only.");
     }
 
-    if (!/^[0-9]{7,15}$/.test(phone)) {
+    if (!/^03[0-9]{9}$/.test(phone)) {
       return badRequest(
-        "Please enter a valid phone number using digits only."
+        "Please enter a valid Pakistani mobile number, such as 0300 1234567."
       );
     }
 
@@ -288,6 +289,8 @@ export async function POST(request: Request) {
     );
 
     // 8. Create order
+    const createdAt = new Date().toISOString();
+
     const {
       data: order,
       error: orderError,
@@ -307,7 +310,7 @@ export async function POST(request: Request) {
         billing_same_as_shipping: billingSameAsShipping,
         payment_method: "COD",
         status: "pending",
-        created_at: new Date().toISOString(),
+        created_at: createdAt,
         total_amount: totalAmount,
       })
       .select("id")
@@ -384,6 +387,7 @@ export async function POST(request: Request) {
         success: true,
         orderId: order.id,
         totalAmount,
+        createdAt,
         message: "Your order has been saved successfully.",
       },
       { status: 201 }

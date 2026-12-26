@@ -22,6 +22,7 @@ type CartItem = {
 type OrderResult = {
   orderId: number;
   totalAmount: number;
+  createdAt: string;
 };
 
 type CheckoutForm = {
@@ -36,6 +37,56 @@ type CheckoutForm = {
   address: string;
   billingAddress: string;
 };
+
+// Turns 0300 1234567, +92 300 1234567 or 0092 300 1234567 into 3001234567.
+function cleanPhone(value: string) {
+  let digits = value.replace(/[^0-9]/g, "").replace(/^0+/, "");
+
+  if (digits.length > 10 && digits.startsWith("92")) {
+    digits = digits.slice(2).replace(/^0+/, "");
+  }
+
+  return digits.slice(0, 10);
+}
+
+// Shows the order time in Pakistan, wherever the customer is.
+function formatOrderDate(value: string) {
+  const date = new Date(value);
+
+  const day = date.toLocaleDateString("en-GB", {
+    timeZone: "Asia/Karachi",
+    dateStyle: "long",
+  });
+
+  const time = date.toLocaleTimeString("en-US", {
+    timeZone: "Asia/Karachi",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+  return { day, time: `${time} PKT` };
+}
+
+function PakistanFlag() {
+  return (
+    <svg
+      viewBox="0 0 900 600"
+      width="24"
+      height="16"
+      aria-hidden="true"
+      className="shrink-0 border border-[#d9dce0]"
+    >
+      <rect width="900" height="600" fill="#ffffff" />
+      <rect x="225" width="675" height="600" fill="#01411c" />
+      <circle cx="562" cy="300" r="180" fill="#ffffff" />
+      <circle cx="608" cy="258" r="166" fill="#01411c" />
+      <polygon
+        points="712,152 692,192 723,224 679,217 658,257 651,213 607,206 647,185 640,141 672,172"
+        fill="#ffffff"
+      />
+    </svg>
+  );
+}
 
 export default function CheckoutPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -124,7 +175,7 @@ export default function CheckoutPage() {
       }
     }
 
-      loadCheckout();
+    loadCheckout();
 
     return () => {
       setOrderResult(null);
@@ -154,9 +205,9 @@ export default function CheckoutPage() {
     }
 
     if (name === "phone") {
-      value = originalValue.replace(/[^0-9]/g, "").slice(0, 15);
+      value = cleanPhone(originalValue);
 
-      if (value !== originalValue) {
+      if (/[^0-9+()\s-]/.test(originalValue)) {
         error = "Please enter numbers only.";
       }
     }
@@ -240,8 +291,9 @@ export default function CheckoutPage() {
       newErrors.lastName = "Last name is required.";
     }
 
-    if (!/^[0-9]{7,15}$/.test(form.phone)) {
-      newErrors.phone = "Enter a valid phone number (7–15 digits).";
+    if (!/^3[0-9]{9}$/.test(form.phone)) {
+      newErrors.phone =
+        "Enter a valid Pakistani mobile number, such as 300 1234567.";
     }
 
     if (
@@ -288,6 +340,7 @@ export default function CheckoutPage() {
         billingSameAsShipping: boolean;
       } = {
         ...form,
+        phone: `0${form.phone}`,
         fullName: `${form.firstName} ${form.lastName}`.trim(),
         billingAddress: billingSameAsShipping
           ? form.address
@@ -310,7 +363,7 @@ export default function CheckoutPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-                if (Array.isArray(result.missingProductIds)) {
+        if (Array.isArray(result.missingProductIds)) {
           setProducts((previous) =>
             previous.filter(
               (product) => !result.missingProductIds.includes(product.id)
@@ -332,6 +385,7 @@ export default function CheckoutPage() {
       setOrderResult({
         orderId: result.orderId,
         totalAmount: Number(result.totalAmount),
+        createdAt: result.createdAt || new Date().toISOString(),
       });
     } catch {
       setMessage("Unable to connect to the server. Please try again.");
@@ -349,6 +403,7 @@ export default function CheckoutPage() {
       (item): item is CartItem & { product: Product } =>
         item.product !== undefined
     );
+
   const unavailableItems =
     products.length === 0
       ? []
@@ -385,6 +440,8 @@ export default function CheckoutPage() {
   }
 
   if (orderResult) {
+    const orderDate = formatOrderDate(orderResult.createdAt);
+
     return (
       <main className="checkout-page">
         <div className="checkout-success">
@@ -395,6 +452,12 @@ export default function CheckoutPage() {
           <div className="checkout-success-details">
             <p>
               Order ID: <strong>#{orderResult.orderId}</strong>
+            </p>
+            <p>
+              Order Date: <strong>{orderDate.day}</strong>
+            </p>
+            <p>
+              Order Time: <strong>{orderDate.time}</strong>
             </p>
             <p>
               Order Total:{" "}
@@ -489,19 +552,31 @@ export default function CheckoutPage() {
               </div>
 
               <div className="checkout-field">
-                <label htmlFor="phone">Phone number *</label>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  inputMode="numeric"
-                  placeholder="03XXXXXXXXX"
-                  value={form.phone}
-                  onChange={handleChange}
-                  maxLength={15}
-                  autoComplete="tel"
-                  required
-                />
+                <label htmlFor="phone">Mobile number *</label>
+                <div className="flex">
+                  <span
+                    id="phone-country-code"
+                    className="flex shrink-0 items-center gap-2 rounded-l-[3px] border border-r-0 border-[#d9dce0] bg-[#f5f4f0] px-3 text-[13px] font-semibold text-[#142b49]"
+                  >
+                    <PakistanFlag />
+                    <span className="sr-only">Pakistan</span>
+                    +92
+                  </span>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    placeholder="300 1234567"
+                    value={form.phone}
+                    onChange={handleChange}
+                    maxLength={20}
+                    autoComplete="tel"
+                    aria-describedby="phone-country-code"
+                    className="rounded-l-none!"
+                    required
+                  />
+                </div>
                 {showError("phone")}
               </div>
             </section>
@@ -699,6 +774,7 @@ export default function CheckoutPage() {
                 </div>
               )}
             </section>
+
             {unavailableItems.length > 0 && (
               <div className="checkout-message" role="alert">
                 <p>Some products in your bag are no longer available.</p>
