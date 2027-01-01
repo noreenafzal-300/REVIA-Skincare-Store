@@ -1,8 +1,9 @@
 
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { MAX_QUANTITY } from "@/lib/cart-limits";
 import { getDeliveryFee } from "@/lib/delivery";
+import { sendOrderAlert } from "@/lib/order-alert";
 import { getTax } from "@/lib/tax";
 
 
@@ -389,7 +390,18 @@ export async function POST(request: Request) {
       );
     }
 
-    // 10. Successful order response
+    // 10. Email the shop owner, after the customer has the answer
+    after(() =>
+      sendOrderAlert({
+        orderId: order.id,
+        items: orderItems,
+        taxAmount,
+        deliveryFee,
+        totalAmount,
+      })
+    );
+
+    // 11. Successful order response
     return NextResponse.json(
       {
         success: true,

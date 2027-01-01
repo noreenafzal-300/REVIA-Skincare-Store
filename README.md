@@ -27,6 +27,7 @@ An online skincare shop with a product catalogue, shopping bag, Cash on Delivery
 - Sign-in with Supabase Auth, limited to one administrator email
 - Dashboard with total earnings, total tax, open orders, returns and best sellers
 - Order book with search, status tabs, dates, packing slips and Excel (CSV) export
+- Email alert for each new order, sent with [Resend](https://resend.com)
 - Order status: pending, confirmed, packed, shipped, delivered, returned or cancelled
 
 **Security**
@@ -71,6 +72,7 @@ You need [Node.js](https://nodejs.org) 20.9 or newer and a Supabase project.
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
    SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
    ADMIN_EMAIL=your-admin-email
+   RESEND_API_KEY=your-resend-key
    ```
 
    Never publish this file. The service role key gives full access to the database.
