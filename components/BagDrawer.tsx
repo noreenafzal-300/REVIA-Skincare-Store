@@ -7,6 +7,7 @@ import { useShop } from "@/components/BagProvider";
 import QuantityControl from "@/components/ui/quantity-control";
 import Sheet from "@/components/ui/sheet";
 import { FREE_DELIVERY_FROM } from "@/lib/delivery";
+import { TAX_RATE } from "@/lib/tax";
 
 function DeliveryProgress({ subtotal }: { subtotal: number }) {
   const missing = FREE_DELIVERY_FROM - subtotal;
@@ -110,7 +111,7 @@ export default function BagDrawer() {
               <strong>PKR {subtotal.toLocaleString("en-PK")}</strong>
             </p>
             <p className="cart-price-note">
-              Delivery is added at checkout. You pay in cash on delivery.
+              Delivery and {TAX_RATE}% sales tax are added at checkout. You pay in cash on delivery.
             </p>
 
             <Link href="/checkout" className="button" onClick={close}>

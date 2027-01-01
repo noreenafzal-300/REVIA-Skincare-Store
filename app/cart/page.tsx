@@ -8,6 +8,7 @@ import QuantityControl from "@/components/ui/quantity-control";
 import { saveBag, useBag } from "@/lib/bag";
 import type { BagItem } from "@/lib/bag";
 import { PRODUCT_SIZES } from "@/lib/product-sizes";
+import { TAX_RATE } from "@/lib/tax";
 import { FREE_DELIVERY_FROM, formatDeliveryFee, getDeliveryFee } from "@/lib/delivery";
 
 type Product = {
@@ -235,11 +236,15 @@ export default function CartPage() {
               </div>
 
               <div className="cart-summary-line">
-                <strong>Total</strong>
+                <strong>Total before tax</strong>
                 <strong>
                   PKR {(subtotal + deliveryFee).toLocaleString("en-PK")}
                 </strong>
               </div>
+
+              <p className="cart-summary-note">
+                {TAX_RATE}% sales tax is added at checkout.
+              </p>
 
               <p className="cart-summary-note">
                 Free delivery on orders of PKR{" "}

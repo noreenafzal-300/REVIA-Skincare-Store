@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { MAX_QUANTITY } from "@/lib/cart-limits";
 import { getDeliveryFee } from "@/lib/delivery";
+import { getTax } from "@/lib/tax";
 
 
 type CartItem = {
@@ -290,7 +291,8 @@ export async function POST(request: Request) {
     );
 
     const deliveryFee = getDeliveryFee(subtotal);
-    const totalAmount = subtotal + deliveryFee;
+    const taxAmount = getTax(subtotal);
+    const totalAmount = subtotal + taxAmount + deliveryFee;
 
     // 8. Create order
     const createdAt = new Date().toISOString();
@@ -315,6 +317,8 @@ export async function POST(request: Request) {
         payment_method: "COD",
         status: "pending",
         created_at: createdAt,
+        tax_amount: taxAmount,
+        delivery_fee: deliveryFee,
         total_amount: totalAmount,
       })
       .select("id")
@@ -391,6 +395,7 @@ export async function POST(request: Request) {
         success: true,
         orderId: order.id,
         totalAmount,
+        taxAmount,
         deliveryFee,
         createdAt,
         message: "Your order has been saved successfully.",

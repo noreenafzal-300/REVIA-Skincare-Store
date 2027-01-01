@@ -9,6 +9,7 @@ import { clearBag, saveBag, useBag } from "@/lib/bag";
 import type { BagItem } from "@/lib/bag";
 import { PRODUCT_SIZES } from "@/lib/product-sizes";
 import { FREE_DELIVERY_FROM, formatDeliveryFee, getDeliveryFee } from "@/lib/delivery";
+import { getTax, TAX_RATE } from "@/lib/tax";
 
 type Product = {
   id: number;
@@ -23,6 +24,7 @@ type Product = {
 type OrderResult = {
   orderId: number;
   totalAmount: number;
+  taxAmount: number;
   deliveryFee: number;
   createdAt: string;
 };
@@ -357,6 +359,7 @@ export default function CheckoutPage() {
         setOrderResult({
           orderId: result.orderId,
           totalAmount: Number(result.totalAmount),
+          taxAmount: Number(result.taxAmount) || 0,
           deliveryFee: Number(result.deliveryFee) || 0,
           createdAt: result.createdAt || new Date().toISOString(),
         })
@@ -405,6 +408,7 @@ export default function CheckoutPage() {
   );
 
   const deliveryFee = getDeliveryFee(subtotal);
+  const taxAmount = getTax(subtotal);
 
   if (!loaded) {
     return (
@@ -435,6 +439,10 @@ export default function CheckoutPage() {
             </p>
             <p>
               Order Time: <strong>{orderDate.time}</strong>
+            </p>
+            <p>
+              Sales Tax:{" "}
+              <strong>PKR {orderResult.taxAmount.toLocaleString("en-PK")}</strong>
             </p>
             <p>
               Delivery:{" "}
@@ -827,6 +835,11 @@ export default function CheckoutPage() {
             </div>
 
             <div className="checkout-total">
+              <span>Sales tax ({TAX_RATE}%)</span>
+              <strong>PKR {taxAmount.toLocaleString("en-PK")}</strong>
+            </div>
+
+            <div className="checkout-total">
               <span>Delivery</span>
               <strong>{formatDeliveryFee(deliveryFee)}</strong>
             </div>
@@ -834,7 +847,7 @@ export default function CheckoutPage() {
             <div className="checkout-grand-total">
               <span>Total</span>
               <strong>
-                PKR {(subtotal + deliveryFee).toLocaleString("en-PK")}
+                PKR {(subtotal + taxAmount + deliveryFee).toLocaleString("en-PK")}
               </strong>
             </div>
 

@@ -1825,17 +1825,143 @@
     text-transform: capitalize;
   }
 
-  .admin-status[data-status="shipped"],
   .admin-status[data-status="delivered"] {
     border-color: #a9d1bd;
     background: #eff8f3;
     color: var(--color-success);
   }
 
+  .admin-status[data-status="returned"],
   .admin-status[data-status="cancelled"] {
     border-color: #e3b9b5;
     background: #fdf4f3;
     color: var(--color-error);
+  }
+
+  .admin-page .button {
+    min-height: 44px;
+    padding: 8px 20px;
+  }
+
+  .admin-field {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #9fadbf;
+    background: white;
+    color: var(--color-ink);
+    font-size: 16px;
+  }
+
+  .admin-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+  }
+
+  .admin-tile {
+    padding: 22px 24px;
+    border: 1px solid var(--color-line);
+    background: white;
+  }
+
+  .admin-tile dt {
+    color: var(--color-muted);
+    font-size: 15px;
+  }
+
+  .admin-tile .admin-figure {
+    margin-top: 6px;
+    color: var(--color-navy);
+    font-size: 27px;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .admin-tile .admin-hint {
+    margin-top: 6px;
+    color: var(--color-muted);
+    font-size: 14px;
+  }
+
+  .admin-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1px;
+    border: 1px solid var(--color-line);
+    background: var(--color-line);
+  }
+
+  .admin-steps a {
+    display: block;
+    height: 100%;
+    padding: 18px 20px;
+    background: white;
+    color: var(--color-muted);
+    font-size: 15px;
+    text-transform: capitalize;
+    transition: background-color 0.2s;
+  }
+
+  .admin-steps a:hover {
+    background: var(--color-mist);
+  }
+
+  .admin-steps strong {
+    display: block;
+    color: var(--color-navy);
+    font-size: 26px;
+    font-weight: 500;
+  }
+
+  .admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .admin-tabs button {
+    min-height: 40px;
+    padding: 6px 14px;
+    border: 1px solid var(--color-silver);
+    background: white;
+    color: var(--color-ink);
+    font-size: 15px;
+    text-transform: capitalize;
+  }
+
+  .admin-tabs button[aria-pressed="true"] {
+    border-color: var(--color-navy);
+    background: var(--color-navy);
+    color: white;
+  }
+
+  /* The packing slip shows only on paper. */
+  .packing-slip {
+    display: none;
+  }
+
+  @media print {
+    .admin-bar,
+    .admin-screen {
+      display: none !important;
+    }
+
+    .admin-page {
+      min-height: 0;
+      padding: 0;
+      background: white;
+    }
+
+    .packing-slip {
+      display: block;
+      color: black;
+    }
+
+    .packing-slip th,
+    .packing-slip td {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--color-silver);
+    }
   }
 
   /* Tablet and phone */

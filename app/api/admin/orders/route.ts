@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { ORDER_STATUSES } from "@/lib/order-status";
 
+const PAGE_SIZE = 500;
+const ORDERS_PER_READ = 20;
+
 export async function GET(request: NextRequest) {
   try {
     const token = request.headers
@@ -52,41 +55,71 @@ export async function GET(request: NextRequest) {
       }
     );
 
-    const { data: orders, error: ordersError } = await adminClient
-      .from("orders")
-      .select("*")
-      .order("id", { ascending: false })
-      .limit(200);
+    // Supabase returns a limited number of rows, so read page by page.
+    const ordersWithItems: { id: number; items: unknown[] }[] = [];
 
-    if (ordersError) {
-      console.error("Loading orders failed:", ordersError);
+    while (true) {
+      let query = adminClient
+        .from("orders")
+        .select("*")
+        .order("id", { ascending: false })
+        .limit(PAGE_SIZE);
 
-      return NextResponse.json(
-        { error: "Unable to load orders." },
-        { status: 500 }
-      );
+      const lastOrder = ordersWithItems.at(-1);
+      if (lastOrder) query = query.lt("id", lastOrder.id);
+
+      const { data: orders, error: ordersError } = await query;
+
+      if (ordersError) {
+        console.error("Loading orders failed:", ordersError);
+
+        return NextResponse.json(
+          { error: "Unable to load orders." },
+          { status: 500 }
+        );
+      }
+
+      if (orders.length === 0) break;
+
+      // An order has at most 50 products, so 20 orders always fit in one read.
+      const reads = [];
+
+      for (let start = 0; start < orders.length; start += ORDERS_PER_READ) {
+        reads.push(
+          adminClient
+            .from("order_items")
+            .select("order_id, product_id, product_name, quantity, unit_price")
+            .in(
+              "order_id",
+              orders
+                .slice(start, start + ORDERS_PER_READ)
+                .map((order) => order.id)
+            )
+        );
+      }
+
+      const results = await Promise.all(reads);
+      const itemsError = results.find((result) => result.error)?.error;
+
+      if (itemsError) {
+        console.error("Loading orders failed:", itemsError);
+
+        return NextResponse.json(
+          { error: "Unable to load orders." },
+          { status: 500 }
+        );
+      }
+
+      const items = results.flatMap((result) => result.data ?? []);
+
+      for (const order of orders) {
+        ordersWithItems.push({
+          ...order,
+          id: order.id,
+          items: items.filter((item) => item.order_id === order.id),
+        });
+      }
     }
-
-    const orderIds = (orders ?? []).map((order) => order.id);
-
-    const { data: items, error: itemsError } = await adminClient
-      .from("order_items")
-      .select("order_id, product_id, product_name, quantity, unit_price")
-      .in("order_id", orderIds);
-
-    if (itemsError) {
-      console.error("Loading orders failed:", itemsError);
-
-      return NextResponse.json(
-        { error: "Unable to load orders." },
-        { status: 500 }
-      );
-    }
-
-    const ordersWithItems = (orders ?? []).map((order) => ({
-      ...order,
-      items: (items ?? []).filter((item) => item.order_id === order.id),
-    }));
 
     return NextResponse.json({ orders: ordersWithItems });
   } catch {

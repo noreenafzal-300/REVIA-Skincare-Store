@@ -16,6 +16,7 @@ An online skincare shop with a product catalogue, shopping bag, Cash on Delivery
 - Shopping bag that opens from every shop page and is saved in the browser
 - Product pages with quantity choice, benefits, how to use and related products
 - Checkout with checked form fields and a Pakistan (+92) phone field
+- 5% sales tax added to product prices at checkout
 - Delivery costs PKR 200, and is free on orders from PKR 5,000
 - Order confirmation with order number, date and time
 - Contact, Delivery, Returns, Privacy and 404 pages
@@ -24,8 +25,9 @@ An online skincare shop with a product catalogue, shopping bag, Cash on Delivery
 **Admin**
 
 - Sign-in with Supabase Auth, limited to one administrator email
-- List of the latest 200 orders with products and delivery address
-- Order status: pending, confirmed, shipped, delivered or cancelled
+- Dashboard with total earnings, total tax, open orders, returns and best sellers
+- Order book with search, status tabs, dates, packing slips and Excel (CSV) export
+- Order status: pending, confirmed, packed, shipped, delivered, returned or cancelled
 
 **Security**
 
@@ -90,7 +92,7 @@ The website uses three Supabase tables:
 | Table | Main columns |
 | --- | --- |
 | `products` | `id`, `name`, `description`, `price`, `image_url`, `category` |
-| `orders` | `id`, `customer_name`, `first_name`, `last_name`, `phone`, `email`, `country`, `city`, `postal_code`, `address`, `billing_address`, `billing_same_as_shipping`, `payment_method`, `status`, `total_amount`, `created_at` |
+| `orders` | `id`, `customer_name`, `first_name`, `last_name`, `phone`, `email`, `country`, `city`, `postal_code`, `address`, `billing_address`, `billing_same_as_shipping`, `payment_method`, `status`, `tax_amount`, `delivery_fee`, `total_amount`, `created_at` |
 | `order_items` | `order_id`, `product_id`, `product_name`, `quantity`, `unit_price` |
 
 - Turn on Row Level Security for all three tables, and allow public reading of `products` only.
@@ -117,5 +119,6 @@ proxy.ts       Protects the admin area
 | --- | --- |
 | Contact details and social links | `lib/site-info.ts` |
 | Delivery cost and free delivery limit | `lib/delivery.ts` |
+| Sales tax rate | `lib/tax.ts` |
 | Product benefits and how to use | `lib/product-details.ts` |
 | Colours and fonts | top of `app/globals.css` |
